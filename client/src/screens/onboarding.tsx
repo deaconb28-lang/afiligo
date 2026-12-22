@@ -1,3 +1,5 @@
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { usePulse } from '@/ui/pro-pulse';
 import { EarnGuide } from '@/ui/earn-guide';
 import Svg, { Path } from 'react-native-svg';
 import { Linking, View, type ViewStyle } from 'react-native';
@@ -25,9 +27,11 @@ const TextButton = ({ children, onPress, underline }: { children: string; onPres
 
 /** Artwork that fills the space the copy leaves, never larger than its natural size. */
 export function HeroArt({ n, max, min = 180, fixed, style }: { n: ImageKey; max: number; min?: number; fixed?: boolean; style?: ViewStyle }) {
+  const pulse = usePulse();
+  const float = useAnimatedStyle(() => ({flex:1,transform:[{translateY:-5*pulse.value},{scale:1+.014*pulse.value}]}));
   return (
     <Arrive ms={550} style={[fixed ? { height: max } : { flexGrow: 1000, flexShrink: 1, flexBasis: min, maxHeight: max }, style]}>
-      <Pic n={n} fit="contain" style={{ width: '100%', height: '100%' }} />
+      <Animated.View style={float}><Pic n={n} fit="contain" style={{ width: '100%', height: '100%' }} /></Animated.View>
     </Arrive>
   );
 }

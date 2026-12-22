@@ -133,3 +133,5 @@ nav .btn{font-size:14px;padding:10px 14px}
  }
 
 nav .btn, .toast {font-weight:700}
+
+.proOffer{margin-top:24px;background:#c1fb47;border-radius:32px;padding:clamp(24px,5vw,60px)}.proOffer h2{margin:14px 0}.proOffer p{font-size:20px;margin:0 0 25px}.proOffer .label{color:black}

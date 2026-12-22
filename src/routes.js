@@ -1,5 +1,5 @@
 // The homepage and prototype share a document so a single file also works offline.
-const appRoutes = new Set(['demo', 'creator', 'developer', 'alerts', 'draft', 'assistant'])
+const appRoutes = new Set(['pro', 'demo', 'creator', 'developer', 'alerts', 'draft', 'assistant'])
 const calculator = {
     reward: $('reward'),
     source: $('source'),
@@ -66,6 +66,7 @@ function route() {
         setTimeout(() => $('splash')?.remove(), 1650)
     } else {
         $('splash')?.remove()
+        if (name === 'pro') go(44)
         if (name === 'creator') go(s.connected ? 6 : 1)
         if (name === 'developer') go(developerEntry())
         if (name === 'assistant') go(29)

@@ -126,6 +126,7 @@ export interface State {
   storeHits: number;
   config: Campaign;
   plan: 'Free' | 'Pro';
+  proUsed?: boolean; proBrief?: string; proChannel?: string; proInvited?: number[];
   invites: { id: number; name: string; accepted?: boolean }[];
   direct: boolean;
   events: LedgerEvent[];

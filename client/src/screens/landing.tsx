@@ -271,6 +271,12 @@ export function Landing() {
             </View></View>
           </View>
 
+          <View style={[wrap,{backgroundColor:LIME,padding:calcPad,borderRadius:30,gap:14,marginTop:24}]}>
+            <T w={800} size={22}>AfiliGo Pro</T>
+            <H2 size={small?34:52}>Meet 10 matched affiliates a month.</H2>
+            <T size={21}>$99 for your first month, then $149/month. Commissions and marketplace fees apply separately.</T>
+            <TextLink href="/developer/plans" size={19} color="#101113">Estimate your return →</TextLink>
+          </View>
           <View onLayout={(e) => { marks.current.faq = e.nativeEvent.layout.y; }} style={[wrap, { paddingVertical: small ? 55 : 95, gap: 35, flexDirection: small ? 'column' : 'row' }]}>
             <H2 size={h2} style={small ? undefined : { flex: 2 }}>Good to know.</H2>
             <View style={small ? undefined : { flex: 3 }}>{FAQ.map(([q, a]) => <Question key={q} q={q} a={a} />)}</View>

@@ -63,3 +63,17 @@ test('a returning person resumes their workspace', async () => {
   await act(async () => {});
   expect(getPathname()).toBe('/creator/discover');
 });
+
+test('Pro lets a developer activate, invite and downgrade without a second introductory offer', async () => {
+  await renderRouter('./src/app', { initialUrl: '/developer/plans' });
+  await act(async () => {});
+  await press('Try Pro in demo');
+  await press('Activate demo');
+  expect(st().plan).toBe('Pro');
+  await press('Invite');
+  expect(st().proInvited).toHaveLength(1);
+  await press('Return to free');
+  await press('Return to free');
+  expect(st().plan).toBe('Free');
+  expect(st().proUsed).toBe(true);
+});

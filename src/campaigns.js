@@ -38,15 +38,7 @@ function brandPage(p) {
                 s.crm.push(t);
                 notify('Saved locally')
             })) + B('Manage access · ' + (s.muted[person] || 'Active'), () => choose('Creator access', ['Active', 'Restricted'], v => s.muted[person] = v), 'center')))
-        case 44:
-            return head('Plans & fees', badge(s.plan + ' plan')) + twocol(edge(eyebrow('Launch') + big('Free') + sub('Start a program, invite creators and track their sales.') + r(ic('check') + '5% on direct creator rewards') + r(ic('check') + '20% on marketplace rewards') + C('Invite partners', 43, 'outline')), '<div class="greenbox form">' + eyebrow('Developer Pro') + big('$49 / mo') + sub('Cohort analytics, campaign suggestions and workflow rules.') + C(s.plan == 'Free' ? 'Try Pro in demo' : 'Return to free', () => {
-                s.plan = s.plan == 'Free' ? 'Pro' : 'Free';
-                render();
-                notify('Demo plan updated')
-            }, 'black') + '</div>') + h('Compare costs') + table(['Source', 'Creator reward', 'AfiliGo fee', 'Total cost'], ['Developer invite', 'Marketplace'].map((v, i) => [v, cash(s.fee), cash(s.fee * (i ? .2 : .05)), cash(unit(s.fee, i ? .2 : .05))])) + sp(line('Managed recruitment', 'Request a custom campaign brief for your app.') + C('Request a demo quote', () => edit('Describe your campaign', audience(), v => {
-                s.crm.push(v);
-                notify('Request saved in demo')
-            }), 'outline'))
+        case 44:return proPlans()
         case 45:
             return agentPage()
         case 46:return fundingPage()

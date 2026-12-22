@@ -1,6 +1,8 @@
+import {billing} from './pro.js';
 import { check } from './ledger.js';
 
-export function payments(book,stripe,{ORIGIN,STRIPE_PRICE,STRIPE_WEBHOOK_SECRET}) {
+export function payments(book,stripe,env) {
+  const {ORIGIN,STRIPE_PRICE,STRIPE_WEBHOOK_SECRET}=env;
   async function reverse(charge) {
     const transfer=book.block(charge);
     if(transfer) {
@@ -9,6 +11,7 @@ export function payments(book,stripe,{ORIGIN,STRIPE_PRICE,STRIPE_WEBHOOK_SECRET}
     }
   }
   return {
+    pro:billing(stripe,env,check),
     async checkout(post) {
       const price=await stripe.prices.retrieve(STRIPE_PRICE);
       check(!price.livemode && price.active && price.currency==='usd' && price.unit_amount===5999 &&

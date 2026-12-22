@@ -30,14 +30,14 @@ function TabBar() {
         return (
           <Press key={href} role="tab" label={label} selected={sel} onPress={() => to(href)} size={16} w={sel ? 850 : 650}
             style={{ flex: 1, height: 61, alignItems: 'center', gap: 6 }}>
-            <View>
+            <Pop key={sel ? "selected" : "idle"} ms={sel?380:0}>
               <Ic n={icon} z={28} color={sel ? '#000' : '#42444e'} fill={sel && label === 'Alerts' ? C.green : 'none'} />
               {label === 'Alerts' && unread > 0 && (
                 <Box style={{ position: 'absolute', right: -13, top: -5, minWidth: 22, borderRadius: 30, backgroundColor: C.green }}>
                   <T w={800} center>{String(unread)}</T>
                 </Box>
               )}
-            </View>
+            </Pop>
             <T color={sel ? '#000' : '#42444e'} em={-0.005} numberOfLines={1}>{label}</T>
             {sel && <Pop ms={300} style={{ position: 'absolute', bottom: 0, width: '55%', height: 4, borderRadius: 8, backgroundColor: '#bbf738' }} />}
           </Press>

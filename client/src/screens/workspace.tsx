@@ -495,46 +495,7 @@ export function Insights() {
   );
 }
 
-export function Plans() {
-  const s = useStore();
-  const { narrow } = useDeskLayout();
-  return (
-    <Desk>
-      <Head title="Plans & fees"><Badge>{s.plan + ' plan'}</Badge></Head>
-      <TwoCol
-        a={
-          <Edge>
-            <Between><Kicker>Launch</Kicker><Pic n="rocket3d" size={64} plain style={{ marginVertical: -20 }} /></Between>
-            <Big>Free</Big>
-            <Sub>Start a program, invite creators and track their sales.</Sub>
-            <Row><Ic n="check" /><T>5% on direct creator rewards</T></Row>
-            <Row><Ic n="check" /><T>20% on marketplace rewards</T></Row>
-            <Cta tone="outline" onPress={() => to('/developer/creators/find')}>Invite partners</Cta>
-          </Edge>
-        }
-        b={
-          <GreenBox>
-            <Box gap={24}>
-              <Between><Kicker>Developer Pro</Kicker><Pic n="trophy3d" size={64} plain style={{ marginVertical: -20 }} /></Between>
-              <Big>$49 / mo</Big>
-              <Sub>Cohort analytics, campaign suggestions and workflow rules.</Sub>
-              <Cta tone="black" onPress={() => {
-                patch({ plan: s.plan === 'Free' ? 'Pro' : 'Free' });
-                notify('Demo plan updated');
-              }}>{s.plan === 'Free' ? 'Try Pro in demo' : 'Return to free'}</Cta>
-            </Box>
-          </GreenBox>
-        } />
-      <H2>Compare costs</H2>
-      <Table cols={['Source', 'Creator reward', 'AfiliGo fee', 'Total cost']} widths={[403, 331, 238, 230]} rowHeight={50}
-        rows={[['Developer invite', 0.05], ['Marketplace', 0.2]].map(([t, r]) => [t, cash(s.config.fee), cash(s.config.fee * Number(r)), cash(unit(s.config.fee, Number(r)))])} />
-      <Between style={wrapIf(narrow)}>
-        <Line title="Managed recruitment" sub="Request a custom campaign brief for your app." />
-        <Cta tone="outline" onPress={() => logRequest('Describe your campaign', s.config.audience, 'Request saved in demo')}>Request a demo quote</Cta>
-      </Between>
-    </Desk>
-  );
-}
+export { Plans } from './pro';
 
 const TABS: [string, IconName][] = [['App profile', 'user-round'], ['Team', 'users'], ['Billing', 'credit-card'], ['Integrations', 'grid-2x2'], ['Notifications', 'bell']];
 const INVOICES: [number, string][] = [[10483, 'Dec 31, 2024'], [10376, 'Nov 30, 2024'], [10261, 'Oct 31, 2024']];

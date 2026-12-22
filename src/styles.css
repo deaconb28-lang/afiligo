@@ -1851,3 +1851,26 @@ dialog .editorSoon {background:#efffd2;color:#192300;padding:10px;border-radius:
 .upside h3 {margin:7px 0;font:800 26px/1 Tight,sans-serif;letter-spacing:-.7px}
 .upside svg {display:block;width:100%;margin:10px 0}
 .upside p {color:#c9cbd2;margin:6px 0 0;font-size:13px}
+
+.proBanner,.proSheet,.proPerson{border-radius:26px;padding:25px;border:1.5px solid #e0e2e7}
+.proBanner{background:radial-gradient(ellipse at 92% 130%,#e4ff9c,transparent 62%),#c1fb47;padding:32px}
+.proBanner h2{font-size:41px;letter-spacing:-1.8px;margin:7px 0}
+.proColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.proSheet{display:flex;flex-direction:column;gap:13px;height:100%}
+.proSheet input,.proBrief input,.proBrief select{display:block;border:0;padding:9px 14px;background:#f0f2f5;border-radius:11px;width:100%;margin-top:5px;accent-color:#111;min-height:40px}
+.proSheet input[type=range]{padding:0;min-height:25px;cursor:pointer}
+.proBrief select{width:215px}
+.proBrief button{flex-shrink:0}
+.proDark{background:#101113;color:white;font-size:21px;justify-content:space-between}
+.proDark small,.proDark .between small{color:#cbccd3;font-size:16px}
+.proCash{font-size:54px;font-weight:820;letter-spacing:-2.5px;line-height:1}
+.proPerson{display:flex;align-items:center;gap:15px;padding:19px}
+.proPerson strong{display:grid;place-items:center;background:#efffd1;border-radius:50%;width:58px;height:58px}
+@media(prefers-reduced-motion:no-preference){
+.proPerson,.proCash{animation:proShow .42s ease-out both}
+.drawPro{stroke-dasharray:530;animation:proDraw .45s ease-out}
+.proDot{animation:proGlow 1.6s ease-in-out infinite alternate}
+@keyframes proGlow{to{r:9px}}
+@keyframes proShow{from{transform:translateY(10px);opacity:.4}}
+@keyframes proDraw{from{stroke-dashoffset:530}}
+}
