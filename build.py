@@ -8,7 +8,7 @@ SRC = ROOT / "src"
 ASSETS = ROOT / "assets"
 SCRIPTS = (
     "state", "motion", "ui", "creator", "developer", "assistant",
-    "marketplace", "discovery", "ledger", "campaigns", "agent", "affiliate",
+    "marketplace", "discovery", "ledger", "campaigns", "agent", "affiliate", "routes",
 )
 
 
@@ -22,12 +22,20 @@ def build():
     icons = json.loads((ASSETS / "icons.json").read_text(encoding="utf8"))
     script = [f"const art={json.dumps(images)}, icons={json.dumps(icons)};"]
     script.extend((SRC / f"{name}.js").read_text(encoding="utf8") for name in SCRIPTS)
-    script.append("render();")
+    script.append("route();")
     css = (SRC / "styles.css").read_text(encoding="utf8")
+    landing = (SRC / "landing.html").read_text(encoding="utf8")
+    landing_css = (SRC / "landing.css").read_text(encoding="utf8")
+    for path in (ASSETS / "landing").glob("*.webp"):
+        landing = landing.replace(f"__{path.stem}__", data_uri(path, "image/webp"))
+    for key, uri in images.items():
+        landing = landing.replace(f"__{key}__", uri)
     for font in ("tight", "inter"):
         uri = data_uri(ASSETS / "fonts" / f"{font}.woff2", "font/woff2")
+        landing_css = landing_css.replace(f"__{font}__", uri)
         css = css.replace(f"__{font}__", uri)
     page = (SRC / "page.html").read_text(encoding="utf8")
+    page = page.replace("__LANDING__", landing).replace("__LANDING_CSS__", landing_css)
     page = page.replace("__CSS__", css).replace("__JS__", "\n;\n".join(script))
     for key,name in [("MARK","mark"),("LOGO","wordmark"),("ICON","app-icon")]:
         page = page.replace("__"+key+"__", data_uri(ROOT / "brand" / (name+".svg"), "image/svg+xml"))

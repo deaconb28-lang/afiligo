@@ -52,6 +52,7 @@ const line = (txt, sub = '') => '<div class="stack grow"><b>' + txt + '</b>' + (
     artwork = n => pic(n, 0, 'heroart')
 
 function resize() {
+    if ($('prototype').hidden) return;
     let m = isMob(page),
         a = $('area'),
         w = m ? 480 : 1536,
@@ -64,6 +65,7 @@ function resize() {
 function render() {
     hydrate();
     if(last) $("splash")?.remove();
+    syncRoleURL();
     if ([8,9].includes(page) && (!approved(app) || !s.connected)) page = 7;
     if (page===9 && s.links[index]?.name!==apps[app]) page=8;
     if (page===15) s.unread=0;
@@ -73,8 +75,8 @@ function render() {
     $('jump').value = page;
     $('tabs').replaceChildren();
     ['Creator', 'Developer', 'AI'].forEach((t, i) => {
-        let a = el('button', $('tabs'), t, (isMob(page) ? 0 : page <= 28 || page > 40 ? 1 : 2) == i ? 'on' : '');
-        a.onclick = () => go([s.connected ? 6 : 1, pendingApps().length ? 42 : 25, 29][i])
+        let a = el('button', $('tabs'), t, page !== 32 && (isMob(page) ? 0 : page <= 28 || page > 40 ? 1 : 2) == i ? 'on' : '');
+        a.onclick = () => go([s.connected ? 6 : 1, developerEntry(), 29][i])
     })
     b.dataset.page = page;
     b.className = isMob(page) ? 'mob' : '';

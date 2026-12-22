@@ -221,7 +221,7 @@ function resetDemo() {
 }
 onresize = resize;
 document.onkeydown = e => {
-    if (d.open || e.target.matches('input,select,textarea')) return;
+    if ($('prototype').hidden || d.open || e.target.matches('input,select,textarea')) return;
     if (e.key == 'ArrowRight') go(nextScreen());
     if (e.key == 'ArrowLeft') back()
 }

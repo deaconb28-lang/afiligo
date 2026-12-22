@@ -1,0 +1,135 @@
+
+@font-face{font-family:T;src:url(__tight__);font-weight:100 900}
+
+*{box-sizing:border-box}
+body{margin:0;color:#0a0b0a;font:17px/1.4 T,Arial;--lime:#c1fb47;--gray:#f3f5f1;letter-spacing:-.015em}
+button,a,input,select{font:inherit;color:inherit}
+button,a,summary{cursor:pointer}
+a{text-decoration:none}
+button{border:0;font-weight:670;background:none}
+button,a{transition:transform .22s}
+button:hover,a:hover{transform:translateY(-2px)}
+button:active{transform:scale(.96)}
+img{display:block;max-width:100%}
+.wrap{width:min(1240px,89%);margin:auto}
+nav,.row,.links,.btn,.label,footer,.roles{display:flex;align-items:center}
+nav,.row,footer{justify-content:space-between}
+nav{height:94px}
+.logo{width:167px}
+.links{gap:35px;font-size:17px;font-weight:570}
+.btn{display:inline-flex;padding:17px 25px;gap:22px;justify-content:center;background:#101110;color:white;border-radius:14px;font-size:18px;letter-spacing:-.012em;white-space:nowrap}
+.btn b{display:flex;font-size:23px;line-height:1}
+.green{background:var(--lime);color:black}
+nav .btn{padding:12px 21px;font-size:16px}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:620px;padding:35px 0 61px;gap:12px}
+.label{gap:9px;font-size:13px;letter-spacing:.1em;font-weight:760;text-transform:uppercase}
+.dot{background:#a9ed1a;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 4px #efffd2;margin-left:4px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(72px,8.65vw,123px);line-height:.94;letter-spacing:-.071em;font-weight:855;margin:30px 0;white-space:nowrap}
+mark{background:linear-gradient(transparent 66%,var(--lime) 66%,var(--lime) 92%,transparent 92%);padding-right:7px}
+.hero p,.intro{font-size:clamp(20px,1.75vw,25px);line-height:1.37;color:#51534e;max-width:490px}
+.roles{gap:13px;margin-top:33px;flex-wrap:wrap}
+.art{position:relative}
+.art>img{width:97%;margin:auto;animation:float 5s ease-in-out infinite}
+.toast{position:absolute;left:1%;bottom:12%;display:flex;align-items:center;background:white;border:1px solid #eee;padding:13px 18px 13px 13px;border-radius:21px;box-shadow:0 16px 45px #1a240e25;gap:12px;transform:rotate(-5deg);text-align:left;animation:pop .65s cubic-bezier(.25,1.4,.3,1)}
+.toast img{width:49px;border-radius:13px}
+.toast strong,.toast small{display:block}
+.toast small{color:#646860;font-weight:500;font-size:14px}
+.toast span:last-child{background:#eaffbd;border-radius:10px;padding:7px 10px;margin-left:10px}
+.ribbon{background:#101110;color:white;padding:28px 0}
+.ribbon .wrap{display:flex;justify-content:space-between;align-items:center}
+.ribbon .label{color:var(--lime)}
+.app{font-size:25px;font-weight:760;letter-spacing:-.04em;display:flex;align-items:center;gap:11px}
+.app img{width:41px;border-radius:12px}
+
+section.block{padding:95px 0}
+h2{font-size:clamp(43px,4.65vw,68px);letter-spacing:-.053em;line-height:1.04;font-weight:790}
+.cards{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card{position:relative;padding:40px 40px 0;border-radius:30px;background:var(--gray);overflow:hidden}
+.card:first-child{background:var(--lime)}
+.card h3{font-size:38px;letter-spacing:-.045em;line-height:1.05;margin:24px 0 12px}
+.card p{font-size:20px;max-width:400px}
+.textbtn{display:inline-block;font-size:18px;font-weight:720;border-bottom:2px solid;padding:0 0 2px;margin:20px 0 30px}
+.window{height:300px;position:relative}
+.window img{border-radius:15px;box-shadow:0 10px 40px #0002;width:100%}
+.phones img{width:47%;position:absolute;border-radius:24px}
+.phones img:first-child{left:3%;transform:rotate(-6deg);top:17px}
+.phones img+img{right:4%;transform:rotate(5deg);top:9px}
+.calc{background:#111210;color:white;border-radius:32px;padding:60px;display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.calc h2{margin:16px 0 30px}
+.calc .label,.total{color:var(--lime)}
+.calc label{display:block;margin:18px 0 8px;color:#ddd}
+.calc input{display:block;accent-color:var(--lime);width:100%;height:22px}
+.calc select{background:#292a28;border:1px solid #50524e;color:white;width:100%;padding:15px;border-radius:12px}
+.calc aside{border-radius:23px;background:#252623;padding:32px}
+.total{display:block;font-size:82px;line-height:1.2;letter-spacing:-.055em;font-weight:800}
+.calc aside .row{padding:15px 0;border-top:1px solid #ffffff29;font-size:19px}
+.calc small{color:#c6c8c4}
+.faq{display:grid;grid-template-columns:2fr 3fr;gap:35px}
+details{border-top:1px solid #ddd;padding:22px 0}
+summary{font-size:22px;font-weight:670;list-style:none}
+summary:after{content:'+';float:right}
+details[open] summary:after{content:'−'}
+details p{font-size:19px;color:#494b47;margin-top:12px}
+footer{border-top:1px solid #ddd;padding:32px 0 48px;gap:25px;flex-wrap:wrap}
+footer .logo{width:130px}
+footer small{color:#666}
+
+@keyframes float{50%{transform:translateY(-9px)}
+}
+@keyframes pop{from{opacity:0;translate:0 30px;scale:.7}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+@media(max-width:1020px){.links{gap:18px}
+.hero{min-height:0}
+.hero .btn{padding:14px;font-size:16px;gap:8px}
+.card{padding:27px 27px 0}
+.window{height:213px}
+.hero h1{font-size:8.4vw}
+.calc{gap:30px;padding:35px}
+}
+
+@media(max-width:800px){nav{height:72px}
+.logo{width:132px}
+.links{display:none}
+.hero,.cards,.calc,.faq{grid-template-columns:1fr}
+.hero{padding:33px 0 26px}
+.hero h1{font-size:min(16vw,94px);margin:20px 0}
+.hero p{font-size:19px}
+.art{width:min(100%,460px);margin:auto}
+.hero .roles{margin:23px 0 12px;flex-wrap:nowrap;gap:8px}
+.hero .btn{font-size:clamp(13px,3.8vw,17px);flex:1;padding:14px 6px}
+.btn b{font-size:18px}
+.ribbon .wrap{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.ribbon .label{grid-column:1/-1}
+.app{font-size:19px}
+.app img{width:32px}
+.toast{font-size:14px;gap:8px;left:0;bottom:8%;padding:10px}
+.toast img{width:42px}
+.toast small{font-size:12px}
+.card h3{font-size:32px}
+.card p{font-size:18px}
+.window{height:47vw;max-height:315px}
+section.block{padding:55px 0}
+.calc{padding:25px;gap:24px}
+.calc h2{font-size:38px}
+.calc aside{padding:20px}
+.total{font-size:58px}
+.calc aside .row{font-size:16px}
+footer{font-size:14px}
+nav .btn{font-size:14px;padding:10px 14px}
+}
+
+
+.window { display:block; }
+
+.window:focus-visible { outline: 3px solid currentColor; }
+
+.calc .textbtn { color:var(--lime); margin-bottom:0 }
+
+@media(max-width:800px){ .calc .textbtn {font-size:16px}
+ }
+
+nav .btn, .toast {font-weight:700}

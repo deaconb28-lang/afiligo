@@ -10,7 +10,7 @@ const activeLink=i=>approved(i)&&s.links.find(l=>l.name===apps[i]&&!l.archived)
 function rolePicker(){
     return '<div class="pick greenbox">'+wave+'<img class=pickLogo src="__MARK__" alt=""></div>'+ttl('How will you use AfiliGo?')+
     [['Creator','Earn commission by sharing apps you love.','user-round'],['Developer','Grow your app with approved affiliates.','layers']].map(([title,desc,icon],i)=>
-    B('<span class="ico on">'+ic(icon,32)+'</span>'+line(title,desc)+arrow,i?21:s.connected?6:1,'role row light',title)).join('')+
+    B('<span class="ico on">'+ic(icon,32)+'</span>'+line(title,desc)+arrow,i?developerEntry():s.connected?6:1,'role row light',title)).join('')+
     flex+mid(sub('You can switch roles anytime.'))
 }
 function details(i){
@@ -113,5 +113,5 @@ function fundingPage(){
     return head('Funding',C('Add funds',topUp,'black'))+kpis(['Available','Committed','Budget'],[free(),s.spent,s.cap].map(money))+progress(s.spent/s.cap*100)+twocol(edge(h('Affiliate controls')+sp('Budget alert'+badge(s.alert+'%'))+sp('Auto-pause'+badge(s.auto?'On':'Off'))+chip('Billing controls',22)+chip('Test fraud checks',fraudTest)+sub((s.blocked||0)+' events blocked')),edge(h('Disputes')+(s.events.filter(e=>e.status==='Disputed').map(e=>B(e.type+' · '+cash(e.pay),()=>resolveEvent(e),'note light')).join('')||badge('No disputed payments'))))
 }
 
-setTimeout(()=>$('splash')?.remove(),1650)
-document.addEventListener('keydown',()=>$('splash')?.remove(),{once:true})
+
+

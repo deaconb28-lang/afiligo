@@ -1822,3 +1822,24 @@ tr[data-act]:hover {
 #board .screen .previewAlert{min-height:138px}
 #board .nav .alertTab.sel svg{fill:#c1fb47}
 @media(max-width:730px){header .homeLogo{display:none}header button{padding:7px 8px;font-size:13px}header .bar{gap:2px}}
+
+/* A permanent return path on both device sizes. */
+header .homeLogo {
+    color:white;
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    padding:8px;
+    border-radius:10px
+}
+.homeLogo span {display:none}
+header .homeLogo:hover {background:#333}
+@media(max-width:730px) {
+    header .homeLogo img {display:none}
+    .homeLogo span {display:inline;font-size:13px;font-weight:700}
+    header {display:grid;grid-template-columns:auto 1fr;column-gap:7px}
+    header .bar {justify-content:center}
+    header .bar:last-child {grid-column:1/-1}
+}
+#board[data-page="5"] .screen{gap:10px!important}
+#board[data-page="5"] .heroart{max-height:310px!important;object-fit:contain}

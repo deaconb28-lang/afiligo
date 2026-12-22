@@ -20,6 +20,8 @@ with sync_playwright() as p:
     def verify(expression):
         assert t.evaluate(expression), (expression, err, t.locator('#board').inner_text()[:350])
 
+    t.get_by_role('link',name='Explore demo').click()
+    t.wait_for_function('page===32 && !document.getElementById("prototype").hidden')
     verify('page===32 && !activeLink(0)')
     for name in ['Creator','Continue with Apple','Continue','Instagram','Continue to Instagram',
                  'Allow demo connection','Explore campaigns','Rocco','Apply to promote','Submit application']:

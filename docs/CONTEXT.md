@@ -24,6 +24,7 @@ Edit src and assets, run the build and check in index.html. Scripts share one cl
 
 | Area | Source |
 | --- | --- |
+| Public site, calculator, entry routing and return navigation | landing.html, landing.css, routes.js |
 | Role choice, application decisions, public profile, alerts and funding | affiliate.js |
 | Layout, navigation, persistence and motion | page.html, styles.css, state.js, ui.js, motion.js |
 | Creator discovery, onboarding, brand assets and links | creator.js, discovery.js, marketplace.js |
@@ -37,3 +38,7 @@ State persists under afiligoAffiliate1 in local storage. The single demo inbox s
 Build one end-to-end Rocco referral using a real developer account, a verified creator and a sandbox purchase. Assign a unique referral, validate a subscription event on the server, prevent duplicate credits and test a refund before building more campaign types. Store the agreed fee and reward terms with each event.
 
 Replace browser balances with a server-side ledger, atomic funding reservations and auditable dispute decisions. Include access controls, consent, content rights, disclosure, payout eligibility and age requirements in the pilot. Introduce hosted storefronts, real social authorization, payout providers and scoped MCP tools only after the transaction path is reliable. Keep real keys, personal data and live funds out of this public demo.
+
+## Landing integration
+
+The root document includes both interfaces. The hash router switches the active stylesheets and hides the inactive view. The two roles share state in one document and the same browser storage. The calculator updates only the draft, and asks before replacing a different saved commission or fee source. Normal screen transitions replace the hash with the active role to keep browser history separate from in-app Back. Static hosting only needs index.html.
