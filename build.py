@@ -8,7 +8,7 @@ SRC = ROOT / "src"
 ASSETS = ROOT / "assets"
 SCRIPTS = (
     "state", "motion", "ui", "creator", "developer", "assistant",
-    "marketplace", "discovery", "ledger", "campaigns", "agent", "affiliate", "earn", "routes",
+    "marketplace", "discovery", "ledger", "campaigns", "agent", "affiliate", "earn", "pro", "routes",
 )
 
 
@@ -22,6 +22,8 @@ def build():
     icons = json.loads((ASSETS / "icons.json").read_text(encoding="utf8"))
     script = [f"const art={json.dumps(images)}, icons={json.dumps(icons)};"]
     script.append("const filmScripts=" + (SRC / "scripts.json").read_text(encoding="utf8"))
+    core = (ROOT / "pilot" / "pro-core.cjs").read_text(encoding="utf8")
+    script.append("const proCore=(()=>{const module={};\n" + core + "\nreturn module.exports})()")
     script.extend((SRC / f"{name}.js").read_text(encoding="utf8") for name in SCRIPTS)
     script.append("route();")
     css = (SRC / "styles.css").read_text(encoding="utf8")

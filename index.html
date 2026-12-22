@@ -134,6 +134,8 @@ nav .btn{font-size:14px;padding:10px 14px}
  }
 
 nav .btn, .toast {font-weight:700}
+
+.proOffer{margin-top:24px;background:#c1fb47;border-radius:32px;padding:clamp(24px,5vw,60px)}.proOffer h2{margin:14px 0}.proOffer p{font-size:20px;margin:0 0 25px}.proOffer .label{color:black}
 </style>
 <style id="appStyle" media="not all">* {
     box-sizing: border-box
@@ -1988,6 +1990,29 @@ dialog .editorSoon {background:#efffd2;color:#192300;padding:10px;border-radius:
 .upside h3 {margin:7px 0;font:800 26px/1 Tight,sans-serif;letter-spacing:-.7px}
 .upside svg {display:block;width:100%;margin:10px 0}
 .upside p {color:#c9cbd2;margin:6px 0 0;font-size:13px}
+
+.proBanner,.proSheet,.proPerson{border-radius:26px;padding:25px;border:1.5px solid #e0e2e7}
+.proBanner{background:radial-gradient(ellipse at 92% 130%,#e4ff9c,transparent 62%),#c1fb47;padding:32px}
+.proBanner h2{font-size:41px;letter-spacing:-1.8px;margin:7px 0}
+.proColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.proSheet{display:flex;flex-direction:column;gap:13px;height:100%}
+.proSheet input,.proBrief input,.proBrief select{display:block;border:0;padding:9px 14px;background:#f0f2f5;border-radius:11px;width:100%;margin-top:5px;accent-color:#111;min-height:40px}
+.proSheet input[type=range]{padding:0;min-height:25px;cursor:pointer}
+.proBrief select{width:215px}
+.proBrief button{flex-shrink:0}
+.proDark{background:#101113;color:white;font-size:21px;justify-content:space-between}
+.proDark small,.proDark .between small{color:#cbccd3;font-size:16px}
+.proCash{font-size:54px;font-weight:820;letter-spacing:-2.5px;line-height:1}
+.proPerson{display:flex;align-items:center;gap:15px;padding:19px}
+.proPerson strong{display:grid;place-items:center;background:#efffd1;border-radius:50%;width:58px;height:58px}
+@media(prefers-reduced-motion:no-preference){
+.proPerson,.proCash{animation:proShow .42s ease-out both}
+.drawPro{stroke-dasharray:530;animation:proDraw .45s ease-out}
+.proDot{animation:proGlow 1.6s ease-in-out infinite alternate}
+@keyframes proGlow{to{r:9px}}
+@keyframes proShow{from{transform:translateY(10px);opacity:.4}}
+@keyframes proDraw{from{stroke-dashoffset:530}}
+}
 </style>
 <style>[hidden]{display:none!important}</style>
 <body><div id="homepage"><nav class=wrap>
@@ -2108,6 +2133,12 @@ dialog .editorSoon {background:#efffd2;color:#192300;padding:10px;border-radius:
 <a class=textbtn href="#draft">Try these numbers in a campaign →</a>
 </aside>
 </section>
+<section class="wrap proOffer">
+<div class=label>AfiliGo Pro</div>
+<h2>Meet 10 matched affiliates a month.</h2>
+<p>$99 for your first month, then $149/month. Commissions and marketplace fees apply separately.</p>
+<a href="#pro" class=btn>Estimate your return →</a>
+</section>
 <section id=faq class="wrap block faq">
 <h2>Good to know.</h2>
 <div>
@@ -2162,6 +2193,63 @@ const filmScripts=[
   ]
 ]
 
+;
+const proCore=(()=>{const module={};
+// Money in integer USD cents. No assumptions about renewals, store fees or tax.
+function forecast({active=5, sales=2, price=5999, reward=1500, first=true}={}) {
+  const count=active*sales, plan=first?9900:14900;
+  const fee=Math.round(reward*.20), unit=price-reward-fee;
+  const revenue=count*price, cost=plan+count*(reward+fee);
+  return {count,plan,fee,revenue,cost,net:revenue-cost,roi:Math.round((revenue-cost)*100/cost),
+    breakEven:unit>0?Math.ceil(plan/unit):null};
+}
+const pool=[
+ ['Maya Chen','Parenting · Kids education','Instagram'],
+ ['Jordan Lee','Family finance · Saving','YouTube'],
+ ['Sam Rivera','Tech · Study apps','TikTok'],
+ ['Ava Parker','Family · Kids activities','Newsletter'],
+ ['Noah Bell','Budgeting · Finance','TikTok'],
+ ['Priya Shah','Education · Teachers','YouTube'],
+ ['Kai Jones','Fitness · Training','Instagram'],
+ ['Tess Reed','Health · Wellness','TikTok'],
+ ['Lucas Park','Productivity · Tech','Newsletter'],
+ ['Ella Diaz','Parenting · Family routines','YouTube'],
+ ['Leo Woods','Fitness · Running','TikTok'],
+ ['Mia Patel','Study tips · Education','Instagram'],
+ ['Owen Cole','Entrepreneurs · Apps','Newsletter'],
+ ['Nia Ellis','Kids finance · Family budgeting','Instagram']
+].map(([name,bio,channel],id)=>({id,name,bio,channel}));
+const groups=['family parenting parents parent family families kids children moms dads',
+  'finance financial money investing saving savings budgeting budget literacy',
+  'education educational learning lessons teachers teaching study school students',
+  'fitness running gym sport workout training','wellness health sleep wellbeing',
+  'tech technology productivity apps software developers'];
+function terms(text) {
+  const words=text.toLowerCase().match(/[a-z0-9]+/g)||[];
+  const set=new Set(words.filter(w=>w.length>2 && !['and','the','for','who','with','their','are'].includes(w)));
+  for(const group of groups) {
+    const [key,...related]=group.split(' ');
+    if(related.some(w=>set.has(w))) set.add(key);
+  }
+  return [...set];
+}
+// Corpus-weighted information retrieval. Match the audience first, then the channel.
+function rank(brief, channel='Any', people=pool) {
+  const query=terms(brief), docs=people.map(p=>terms(p.bio));
+  const weight=t=>1+Math.log((1+docs.length)/(1+docs.filter(d=>d.includes(t)).length));
+  const sum=words=>words.reduce((v,t)=>v+weight(t)**2,0);
+  const queryWeight=sum(query);
+  return people.map((p,i)=>{
+    const shared=query.filter(t=>docs[i].includes(t));
+    const overlap=sum(shared)/Math.sqrt(queryWeight*sum(docs[i])||1);
+    const preferred=channel!=='Any' && p.channel===channel;
+    const score=channel==='Any'?overlap:.7*overlap+(preferred?.3:0);
+    return {...p, score, why:[...shared, ...(preferred?[channel]:[])].join(' · ')||'Broader audience'};
+  }).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+}
+module.exports={forecast,rank,pool};
+
+return module.exports})()
 ;
 const $ = x => document.getElementById(x),
     b = $('board'),
@@ -3466,15 +3554,7 @@ function brandPage(p) {
                 s.crm.push(t);
                 notify('Saved locally')
             })) + B('Manage access · ' + (s.muted[person] || 'Active'), () => choose('Creator access', ['Active', 'Restricted'], v => s.muted[person] = v), 'center')))
-        case 44:
-            return head('Plans & fees', badge(s.plan + ' plan')) + twocol(edge(eyebrow('Launch') + big('Free') + sub('Start a program, invite creators and track their sales.') + r(ic('check') + '5% on direct creator rewards') + r(ic('check') + '20% on marketplace rewards') + C('Invite partners', 43, 'outline')), '<div class="greenbox form">' + eyebrow('Developer Pro') + big('$49 / mo') + sub('Cohort analytics, campaign suggestions and workflow rules.') + C(s.plan == 'Free' ? 'Try Pro in demo' : 'Return to free', () => {
-                s.plan = s.plan == 'Free' ? 'Pro' : 'Free';
-                render();
-                notify('Demo plan updated')
-            }, 'black') + '</div>') + h('Compare costs') + table(['Source', 'Creator reward', 'AfiliGo fee', 'Total cost'], ['Developer invite', 'Marketplace'].map((v, i) => [v, cash(s.fee), cash(s.fee * (i ? .2 : .05)), cash(unit(s.fee, i ? .2 : .05))])) + sp(line('Managed recruitment', 'Request a custom campaign brief for your app.') + C('Request a demo quote', () => edit('Describe your campaign', audience(), v => {
-                s.crm.push(v);
-                notify('Request saved in demo')
-            }), 'outline'))
+        case 44:return proPlans()
         case 45:
             return agentPage()
         case 46:return fundingPage()
@@ -3875,8 +3955,71 @@ function creatorTools(i, index=0) {
 const toolsButton=i=>B('Scripts & earnings calculator',()=>creatorTools(i),'chip')
 
 ;
+// Demo only. The hosted pilot verifies billing and stores creator consent separately.
+let proFirst=true, proActive=5, proSales=2, proPrice=59.99
+function proToggle(){
+  const on=s.plan==='Pro'
+  confirmP(on?'Return to free?':'Activate AfiliGo Pro?',on?'Your demo invitations will be saved.':'Demo only. '+(s.proUsed?'$149 monthly.':'$99 for month one, then $149 monthly.')+' Commissions and fees apply separately.',on?'Return to free':'Activate demo',()=>{
+    proFirst=!s.proUsed
+    s.proUsed=true
+    s.plan=on?'Free':'Pro'
+    render()
+    notify(on?'Free plan selected':'AfiliGo Pro unlocked · Demo only')
+    if(!on)burst(b,32)
+  })
+}
+function proResults(){
+  const p=proCore.forecast({first:proFirst,active:proActive,sales:proSales,price:Math.round(100*proPrice),reward:Math.round(100*s.config.fee)})
+  const fmt=v=>cash(v/100)
+  const y=v=>133-114*v/Math.max(p.cost,p.revenue,1)
+  return '<div class="proSheet proDark"><b>Estimated return after campaign costs</b>'+
+    '<div class="proCash" style="color:'+(p.net<0?'#ffa89a':'#c1fb47')+'">'+fmt(p.net)+'</div>'+
+    '<div>'+p.roi+'% ROI · '+(p.breakEven===null?'No break-even at this price':p.breakEven+' sales to break even')+'</div>'+
+    '<svg viewBox="0 0 500 150" width="100%" aria-hidden="true">'+[19,57,95,133].map(h=>'<path d="M14 '+h+'h470" stroke="#393a40"/>').join('')+
+    [[p.plan,p.cost,'#b2a0ff'],[0,p.revenue,'#c1fb47']].map(([a,z,color])=>'<path class="drawPro" d="M14 '+y(a)+'L484 '+y(z)+'" stroke="'+color+'" stroke-width="4"/><circle class="proDot" cx="484" cy="'+y(z)+'" fill="'+color+'" r="6"/>').join('')+'</svg>'+
+    sp('<small>0 sales</small><small>'+p.count+' sales</small>')+
+    sp('<b style="color:#c1fb47">Revenue</b>'+fmt(p.revenue))+
+    sp('<b style="color:#b2a0ff">Costs incl. '+fmt(p.plan)+' Pro</b>'+fmt(p.cost))+
+    '<small>Example only. Excludes refunds, store fees, taxes and operating costs.</small></div>'
+}
+function proRefresh(){
+  $('proResult').innerHTML=proResults()
+  $('activeTotal').textContent=proActive
+  $('salesTotal').textContent=proSales
+}
+function proPlans(){
+  const paid=s.plan==='Pro', selected=s.proInvited||[]
+  const results=proCore.rank(s.proBrief||audience(),s.proChannel||'Any')
+  const matches=[...results.filter(x=>selected.includes(x.id)),...results.filter(x=>!selected.includes(x.id))].slice(0,paid?10:3)
+  const dial=(text,key,id,v)=>'<label>'+sp(text+'<b id="'+id+'">'+v+'</b>')+'<input type="range" min="0" max="10" value="'+v+'" oninput="'+key+'=+this.value;proRefresh()"></label>'
+  return head('AfiliGo Pro',badge(paid?'Pro · Demo':'Free plan'))+
+    '<div class="proBanner">'+sp('<div>'+eyebrow('Developer membership')+h('10 affiliate matches a month')+(s.proUsed?'$149 per month':'$99 for month one, then $149 per month')+' · Creator rewards and fees are separate.</div>'+C(paid?'Return to free':'Try Pro in demo',proToggle,'black'))+'</div>'+
+    '<div class="proColumns"><div class="proSheet">'+h('Estimate monthly returns')+
+    chips(['First month · $99','Ongoing · $149'],proFirst?0:1,i=>proFirst=!i)+
+    '<label>Revenue per sale ($)<input type=number min=0 max=99999 step=.01 value="'+proPrice+'" oninput="proPrice=Math.min(99999,Math.max(0,+this.value||0));proRefresh()"></label>'+
+    dial('Affiliates posting','proActive','activeTotal',proActive)+dial('Sales per active affiliate','proSales','salesTotal',proSales)+
+    sub('Each sale costs '+cash(s.config.fee)+' in commission plus '+cash(s.config.fee*.2)+' in marketplace fees.')+'</div><div id="proResult">'+proResults()+'</div></div>'+
+    sp(h('Find your affiliates')+badge(selected.length+' / 10 invited'))+
+    sub('AfiliGo ranks sample profiles by audience and channel. Posting and sales depend on the creator.')+
+    '<div class="row proBrief"><input id="proAudience" aria-label="Audience" maxlength=160 value="'+esc(s.proBrief||audience())+'"><select aria-label="Preferred channel" id="proChannel">'+['Any',...channels].map(c=>'<option '+(s.proChannel===c?'selected':'')+'>'+c+'</option>').join('')+'</select>'+
+    C('Update matches',()=>{s.proBrief=$('proAudience').value.trim();s.proChannel=$('proChannel').value;proStay()})+'</div>'+
+    '<div class="proColumns">'+matches.map((m,i)=>'<div class="proPerson" style="animation-delay:'+i*45+'ms">'+
+      (m.id<4?pic('person'+m.id,58,'circle'):'<strong>'+m.name.split(' ').map(w=>w[0]).join('')+'</strong>')+
+      line(m.name,m.bio+' · '+m.channel+'<br>Match · '+esc(m.why))+
+      (selected.includes(m.id)?badge('Invited ✓'):chip(paid?'Invite':'Unlock',paid?()=>{s.proInvited=[...selected,m.id];proStay();notify('Demo invitation saved for '+m.name)}:proToggle,true))+'</div>').join('')+'</div>'+
+    h('Compare costs per sale')+table(['Source','Creator reward','AfiliGo fee','Total cost'],['Developer invite','Marketplace'].map((v,i)=>[v,cash(s.config.fee),cash(s.config.fee*(i?.2:.05)),cash(unit(s.config.fee,i?.2:.05))]))+
+    sp(line('Managed recruitment','Request a custom campaign brief for your app.')+chip('Request a demo quote',()=>edit('Describe your campaign',audience(),v=>{s.crm.push(v);notify('Request saved in demo')})))+
+    sp(line('Free plan','5% on directly invited creator rewards · 20% on marketplace rewards on either plan')+chip('Invite partners',43))
+}
+function proStay(){
+  const y=b.querySelector('.desk').scrollTop
+  render()
+  b.querySelector('.desk').scrollTop=y
+}
+
+;
 // The homepage and prototype share a document so a single file also works offline.
-const appRoutes = new Set(['demo', 'creator', 'developer', 'alerts', 'draft', 'assistant'])
+const appRoutes = new Set(['pro', 'demo', 'creator', 'developer', 'alerts', 'draft', 'assistant'])
 const calculator = {
     reward: $('reward'),
     source: $('source'),
@@ -3943,6 +4086,7 @@ function route() {
         setTimeout(() => $('splash')?.remove(), 1650)
     } else {
         $('splash')?.remove()
+        if (name === 'pro') go(44)
         if (name === 'creator') go(s.connected ? 6 : 1)
         if (name === 'developer') go(developerEntry())
         if (name === 'assistant') go(29)

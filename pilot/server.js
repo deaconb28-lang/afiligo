@@ -48,7 +48,22 @@ export function server(env,book,pay,auth=fetch) {
       const user=await identity(req.headers.authorization);
       let data;try{data=JSON.parse(raw)}catch{check(false,'Invalid request')}
       const {id}=user;
+      let plan={configured:false};
+      // A Pro provider failure must not disable creator links or payout access.
+      try {plan=await pay.pro?.read()||plan}
+      catch {plan={configured:false,unavailable:true}}
       switch(data?.action){
+        case 'proCheckout':
+          check(book.isOwner(id),'Developer only',403);
+          check(plan.configured,'Test billing unavailable');
+          check(book.pro.capacity()>=10,'Waiting for ten approved affiliates');
+          return json({url:await pay.pro.checkout(plan)});
+        case 'portal':
+          check(book.isOwner(id),'Developer only',403);
+          check(plan.configured,'Test billing unavailable');
+          return json({url:await pay.pro.portal()});
+        case 'profile':case 'optout':case 'invite':case 'respond':case 'brief':
+          book.pro.act(id,data,plan);break;
         case 'read':break;
         case 'apply':book.apply(user,data.handle);break;
         case 'decide':book.decide(id,data.target,data.status);break;
@@ -59,6 +74,7 @@ export function server(env,book,pay,auth=fetch) {
         default:check(false,'Unknown action');
       }
       const result=book.snapshot(id);
+      result.pro=book.pro.snapshot(id,plan);
       if(result.status==='approved' && (env.EDITOR_CODE || env.EDITOR_URL)) result.perk={name:env.EDITOR_NAME||'CutAI',code:env.EDITOR_CODE,url:env.EDITOR_URL};
       json(result);
     }catch(e){

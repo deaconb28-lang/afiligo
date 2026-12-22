@@ -56,6 +56,7 @@ function render(d){
   const nav=add(root,'div','','row');
   add(nav,'b',d.developer?'Developer dashboard':d.handle||'Creator');
   button(nav,'Refresh',()=>api());button(nav,'Sign out',login,'secondary');
+  proPanel(d);
   if(d.developer){
     const grid=add(root,'div','','grid');
     const credited=d.sales.filter(s=>!s.state.startsWith('revers'));
@@ -117,3 +118,49 @@ function render(d){
   }
 }
 if(token)run(()=>api());else login();
+
+function proPanel(d){
+  const p=d.pro;
+  function preferences(box,profile,owner){
+    const audience=field(box,owner?'Your target audience':'Describe who follows you');
+    audience.value=profile?.bio||profile?.audience||'';
+    audience.maxLength=160;
+    const channel=add(box,'select','');
+    channel.setAttribute('aria-label','Channel');
+    for(const label of [...(owner?['Any']:[]),'Instagram','YouTube','TikTok','Newsletter'])add(channel,'option',label);
+    channel.value=profile?.channel||(owner?'Any':'Instagram');
+    button(box,owner?'Update matches':profile?'Save audience':'Join matching',()=>api(owner?'brief':'profile',{bio:audience.value,channel:channel.value}));
+  }
+  if(!d.developer){
+    if(d.status!=='approved')return;
+    const box=section('Affiliate matching','Opt in to share your audience description and channel with Rocco. You decide whether to accept each invitation.');
+    preferences(box,p.profile,false);
+    if(p.profile)button(box,'Leave matching',()=>api('optout'),'secondary');
+    if(p.status==='invited'){
+      add(box,'h2','Rocco invited you');
+      for(const status of ['accepted','declined'])button(box,status==='accepted'?'Accept invitation':'Decline invitation',()=>api('respond',{status}));
+    }else if(p.status==='accepted')add(box,'p','Invitation accepted. Create your post link below.');
+    return;
+  }
+  const box=section('AfiliGo Pro',p.period?'10 matches per paid month · '+p.matches.filter(x=>x.status==='accepted').length+' accepted':
+    '10 affiliate matches per month. '+(p.first===false?'$149 per month.':'$99 for the first month, then $149/month.')+' Commissions and fees are separate.','lime');
+  const range=field(box,'Projected subscriptions','range');
+  range.min=0;range.max=60;range.value=10;
+  const output=add(box,'output','');
+  const plan=(p.first===false?14900:9900);
+  range.oninput=()=>{const n=Number(range.value);
+    output.textContent=n+' sales · '+cash(n*(5999-1800)-plan)+' estimated return';};
+  range.oninput();
+  add(box,'p','Illustration at $59.99 per sale less $15 commission, $3 marketplace fee and '+cash(plan)+' Pro. Excludes refunds, taxes and store costs. Sales are not guaranteed.');
+  if(!p.configured)add(box,'p','Test billing is not configured.');
+  else if(p.blocked)button(box,'Manage test subscription',()=>api('portal'));
+  else if(p.available>=10)button(box,'Subscribe in Stripe test mode',()=>api('proCheckout'));
+  if(p.available<10)add(box,'p',p.available+' of 10 opted-in affiliates available. Recruiting more creators.');
+  if(!p.period)return;
+  preferences(box,p.brief,true);
+  for(const match of p.matches){
+    const row=section(match.name,match.bio+' · '+match.channel+'\nMatch · '+match.why,'',box);
+    if(match.status)add(row,'b',match.status==='accepted'?'Accepted':'Invitation pending');
+    else button(row,'Invite '+match.name,()=>api('invite',{target:match.id}));
+  }
+}

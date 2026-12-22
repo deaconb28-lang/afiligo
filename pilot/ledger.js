@@ -1,3 +1,4 @@
+import { membership } from './pro.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 
@@ -40,7 +41,7 @@ export function ledger(file, owner, now=Date.now) {
       applicants:dev?all('SELECT id,handle,status FROM creators'):[],posts,sales,now:now()};
   }
   return {
-    close:()=>db.close(),snapshot,approved,post,
+    pro:membership(db,owner,check),isOwner:id=>id===owner,close:()=>db.close(),snapshot,approved,post,
     apply({id,email},handle) {
       check(id!==owner && !creator(id),'Already registered',403);
       check(typeof handle==='string' && /^@[a-zA-Z0-9_.]{2,30}$/.test(handle),'Enter your @handle');
