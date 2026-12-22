@@ -1,4 +1,5 @@
 /** Renders every route through React Native's own components and drives the approval flow without a browser. */
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
@@ -18,7 +19,10 @@ const press = async (name: string) => {
   await act(async () => { fireEvent.press(found[found.length - 1]); });
 };
 
-beforeEach(() => useStore.setState(m.initialState(), true));
+beforeEach(async () => {
+  useStore.setState(m.initialState(), true);
+  await AsyncStorage.clear();
+});
 
 test('every screen renders natively', async () => {
   useStore.setState((s) => ({ ...s, connected: true, applications: { ...s.applications, 0: { status: 'Approved' } } }));
@@ -52,3 +56,10 @@ test('the app opens on role choice, and approval unlocks a link', async () => {
   expect(m.activeLink(st(), 0)?.id).toBe('rocco-1');
   expect(screen.getByText('afiligo.to/maya/rocco-1')).toBeTruthy();
 }, 60000);
+
+test('a returning person resumes their workspace', async () => {
+  await AsyncStorage.setItem('afiligo.state.v2', JSON.stringify({ ...m.initialState(), role: 'creator', connected: true }));
+  const { getPathname } = await renderRouter('./src/app', { initialUrl: '/' });
+  await act(async () => {});
+  expect(getPathname()).toBe('/creator/discover');
+});

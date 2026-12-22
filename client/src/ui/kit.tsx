@@ -55,8 +55,10 @@ export function T({ size, w, ls, lh, family, color, tabular, em, center, style, 
   // Tight headings would clip descenders on native without a little room below the last line.
   const drop = line < 1.1 ? fs * 0.14 * k : 0;
   const below = Number(own?.marginBottom ?? own?.marginVertical ?? own?.margin ?? 0);
+  // Follows the phone's text size up to 1.3x; past that the fixed-size cards run out of room.
   return (
     <Text
+      maxFontSizeMultiplier={1.3}
       {...rest}
       style={[
         face(family ?? c.family, w ?? c.w),
