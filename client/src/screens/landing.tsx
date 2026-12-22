@@ -1,7 +1,7 @@
 import Slider from '@react-native-community/slider';
 import { Link, type Href } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import { choose } from '@/lib/actions';
@@ -33,7 +33,7 @@ function A({ href, label, children, style }: { href: string; label: string; chil
     </Link>
   );
 }
-const Up = ({ color }: { color?: string }) => <Ic n="arrow-up-right" z={20} color={color} />;
+const Up = ({ color }: { color?: string }) => <View style={{ margin: -5.5 }}><Ic n="arrow-up-right" z={28} color={color} /></View>;
 
 function TextLink({ href, children, color, size = 18, arrow }: { href: string; children: string; color?: string; size?: number; arrow?: boolean }) {
   return (
@@ -97,6 +97,17 @@ function Question({ q, a }: { q: string; a: string }) {
     </View>
   );
 }
+
+/** The slider's web build ignores the keyboard, so the browser gets the usual range keys and ARIA values. */
+const rangeKeys = (value: number, set: (v: number) => void) => Platform.OS !== 'web' ? {} : ({
+  role: 'slider', tabIndex: 0, 'aria-label': 'Creator commission', 'aria-valuemin': 1, 'aria-valuemax': 100, 'aria-valuenow': value,
+  onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -100, End: 100 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    set(clamp(1, value + step, 100));
+  },
+} as object);
 
 const SOURCES: [Source, string][] = [['Marketplace', 'AfiliGo marketplace · 20%'], ['Direct', 'My own invitation · 5%']];
 
@@ -186,7 +197,7 @@ export function Landing() {
               <View accessible accessibilityRole="header" accessibilityLabel="Share apps. Get paid." style={{ marginVertical: small ? 20 : 30 }}>
                 <T size={h1} em={-0.071} lh={0.94} w={850} numberOfLines={1} style={{ overflow: 'visible' }}>Share apps.</T>
                 <View style={{ alignSelf: 'flex-start' }}>
-                  <View style={{ position: 'absolute', left: 0, right: 0, top: h1 * 0.6, height: h1 * 0.315, backgroundColor: LIME }} />
+                  <View style={{ position: 'absolute', left: 0, right: 0, top: h1 * 0.655, height: h1 * 0.315, backgroundColor: LIME }} />
                   <T size={h1} em={-0.071} lh={0.94} w={850} numberOfLines={1} style={{ paddingRight: 7, overflow: 'visible' }}>Get paid.</T>
                 </View>
               </View>
@@ -206,8 +217,8 @@ export function Landing() {
             <View style={[wrap, small ? { gap: 17 } : { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
               <Label color={LIME}>Demo campaigns</Label>
               <View style={small ? { flexDirection: 'row', flexWrap: 'wrap', rowGap: 17 } : { display: 'contents' }}>
-                {APPS.map((n) => (
-                  <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, ...(small && { width: '50%' }) }}>
+                {APPS.map((n, i) => (
+                  <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, ...(small && { width: Math.floor((wrap.width + (i % 2 ? -17 : 17)) / 2) }) }}>
                     <Pic n={n} size={small ? 32 : 41} style={{ borderRadius: 12 }} /><T size={small ? 19 : 25} em={-0.04} w={760} color="#fff">{n}</T>
                   </View>
                 ))}
@@ -224,16 +235,18 @@ export function Landing() {
             <View style={small ? undefined : { flex: 1 }}>
               <Label color={LIME}>Commission calculator</Label>
               <H2 size={small ? 38 : h2} color="#fff" style={{ marginTop: 16, marginBottom: 30 }}>What does one sale cost?</H2>
-              <View style={{ flexDirection: 'row', gap: 12, marginTop: 18, marginBottom: 8 }}><T color="#ddd">Creator commission</T><T w={700} color="#ddd">{money(fee)}</T></View>
-              <Slider accessibilityLabel="Creator commission" testID="reward" minimumValue={1} maximumValue={100} step={1} value={fee} onValueChange={(v) => setFee(Math.round(v))}
-                minimumTrackTintColor={LIME} maximumTrackTintColor="#5b5d59" thumbTintColor={LIME} style={{ width: '100%', height: 22 }} />
+              <View style={{ flexDirection: 'row', gap: 11, marginBottom: 8 }}><T color="#ddd">Creator commission</T><T w={700} color="#ddd">{money(fee)}</T></View>
+              <View testID="reward" {...rangeKeys(fee, setFee)}>
+                <Slider accessibilityLabel="Creator commission" minimumValue={1} maximumValue={100} step={1} value={fee} onValueChange={(v) => setFee(Math.round(v))}
+                  minimumTrackTintColor={LIME} maximumTrackTintColor="#5b5d59" thumbTintColor={LIME} style={{ width: '100%', height: 22 }} />
+              </View>
               <T color="#ddd" style={{ marginTop: 18, marginBottom: 8 }}>Where did you find the creator?</T>
               <Pressable accessibilityRole="button" accessibilityLabel="Creator source" onPress={() => choose('Where did you find the creator?', SOURCES.map((x) => x[1]), (_, i) => setSource(SOURCES[i][0]))}
                 style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#292a28', borderWidth: 1, borderColor: '#50524e', borderRadius: 12, paddingVertical: 15, paddingLeft: 19, paddingRight: 8 }}>
                 <T color="#fff">{SOURCES.find((x) => x[0] === source)![1]}</T><Ic n="chevron-down" z={16} color="#fff" />
               </Pressable>
             </View>
-            <View accessibilityLiveRegion="polite" style={[{ backgroundColor: '#252623', borderRadius: 23, padding: small ? 20 : 32 }, !small && { flex: 1 }]}>
+            <View style={small ? undefined : { flex: 1 }}><View accessibilityLiveRegion="polite" style={{ backgroundColor: '#252623', borderRadius: 23, padding: small ? 20 : 32 }}>
               <TextCtx.Provider value={{ size: 17, w: 400, ls: -0.255, lh: 1.4, family: 'Tight', color: '#fff' }}>
                 <T>Developer cost per sale</T>
                 <T testID="total" size={small ? 58 : 82} em={-0.055} lh={1.2} w={800} color={LIME}>{cash(unit(fee, rate))}</T>
@@ -242,7 +255,7 @@ export function Landing() {
                 <T size={14.2} lh={1.68} color="#c6c8c4">The developer pays the fee on top of the commission. These are example rates for the demo.</T>
                 <TextLink size={small ? 16 : 18} color={LIME} href={`/developer/campaigns/new?fee=${fee}&source=${source}`}>Try these numbers in a campaign →</TextLink>
               </TextCtx.Provider>
-            </View>
+            </View></View>
           </View>
 
           <View onLayout={(e) => { marks.current.faq = e.nativeEvent.layout.y; }} style={[wrap, { paddingVertical: small ? 55 : 95, gap: 35, flexDirection: small ? 'column' : 'row' }]}>

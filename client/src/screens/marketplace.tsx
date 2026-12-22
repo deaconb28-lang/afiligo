@@ -78,8 +78,8 @@ export function Discover() {
 /** Bull artwork with its left edge melted into the card, replacing the prototype's CSS mask. */
 function Mascot() {
   return (
-    <View style={{ position: 'absolute', right: -2, bottom: 0, top: 0, width: '52%' }}>
-      <Pic n="bull" fit="contain" style={{ width: '100%', height: '100%' }} />
+    <View style={{ position: 'absolute', right: -2, bottom: 0, top: 0, width: '48.5%' }}>
+      <Pic n="bull" fit="fill" style={{ width: '100%', height: '100%' }} />
       <Fade />
     </View>
   );

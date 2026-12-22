@@ -210,7 +210,8 @@ const label = (v: ReactNode, props?: TProps) => (typeof v === 'string' ? <T {...
 export function Cta({ children, icon, tone = 'lime', style, label: aria, onPress, center = true }: PressProps & { icon?: IconName; center?: boolean }) {
   const { mob } = useLayout();
   // Conversations in the assistant screens use the larger phone-size buttons.
-  const large = mob || useContext(TextCtx).family !== 'Tight';
+  const { family } = useContext(TextCtx);
+  const large = mob || family !== 'Tight';
   return (
     <Press tone={tone} onPress={onPress} size={large ? 27 : 24} w={760} label={aria ?? (typeof children === 'string' ? children : undefined)}
       style={[s.cta, { minHeight: large ? 67 : 57, borderRadius: 17 }, style]}>
@@ -318,7 +319,7 @@ export const Avatar = ({ i, name }: { i: number; name: string }) => (
 export const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   between: { justifyContent: 'space-between' },
-  wrap: { flexWrap: 'wrap' },
+  wrap: { flexWrap: 'wrap', maxWidth: '100%' },
   grow: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
   center: { textAlign: 'center' },
   wave: { position: 'absolute', top: 0, right: 0, height: '100%', width: '65%' },

@@ -20,7 +20,7 @@ const Item = ({ label, onPress, on, tight, role }: { label: string; onPress: () 
 export function DemoBar() {
   const path = usePathname();
   const { width } = useWindowDimensions();
-  const tight = width <= 730;
+  const tight = width <= 880;
   const role = path === '/demo' ? -1 : path.startsWith('/creator') ? 0 : path.startsWith('/developer/assistant') ? 2 : 1;
 
   useEffect(() => {

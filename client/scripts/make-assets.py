@@ -68,3 +68,14 @@ from PIL import ImageChops
 for i, colour in enumerate(['#d9faee', '#ffead5', '#e7f8d9', '#ede6ff', '#fbecfa', '#daf1ff']):
     src = Image.open(ROOT / f"assets/images/interest{i}.webp").convert("RGB")
     ImageChops.multiply(src, Image.new("RGB", src.size, colour)).save(OUT / f"images/interest{i}.webp", quality=92)
+
+# Native splash mark. Needs Playwright's Chromium (set CHROMIUM to use another build).
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+    page = browser.new_page(viewport={"width": 640, "height": 658})
+    svg = (ROOT / "brand/mark.svg").read_text().replace('width="860" height="884"', 'width="640" height="658"')
+    page.set_content('<body style="margin:0">' + svg)
+    page.screenshot(path=OUT / "brand/splash-mark.png", omit_background=True)
+    browser.close()

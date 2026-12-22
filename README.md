@@ -4,6 +4,10 @@
 
 An affiliate marketplace for independent apps. Creators request permission to promote an app. Its developer reviews the application and approves or declines. Approved creators can generate links and earn a commission for each paid subscriber.
 
+## The app
+
+[`client/`](client/README.md) is the React Native, Expo and TypeScript build: the creator app for iOS and Android, the developer dashboard and the landing page on the web.
+
 ## Try the prototype
 
 Download [index.html](index.html) using GitHub’s **Download raw file** button. Open the file in a recent Chromium browser. The HTML includes all runtime CSS, scripts, images, fonts, icons and the splash animation. No server or account is required.

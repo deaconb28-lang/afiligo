@@ -115,6 +115,14 @@ export function DialogHost() {
     });
     return () => sub.remove();
   }, [d, native]);
+  const open = !!d;
+  useEffect(() => {
+    // The web Modal only starts listening for Escape a render after it appears.
+    if (native || !open) return;
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && closeDialog();
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [open, native]);
   if (!d) return null;
   // Web uses Modal for its focus trap and Escape key. On native, dialogs chain into share sheets and
   // one another in the same tick, which UIKit modals do not allow, so this stays an in-tree overlay.
