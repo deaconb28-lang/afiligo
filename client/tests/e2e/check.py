@@ -360,6 +360,28 @@ def earn_guide(browser):
     a.done()
 
 
+def creator_kit(browser):
+    """Scripts and calculator use the campaign's rate, handle zero sales, and swap scripts."""
+    a = App(browser, 390, 844)
+    a.open('/demo')
+    a.click('Creator', 'Sign in')
+    a.at('/creator/discover')
+    for path in ('app/rocco', 'app/rocco/caption', 'links/form/ready'):
+        a.open('/creator/' + path)
+        a.click('Scripts & earnings calculator')
+        rate = 20 if 'form' in path else 15
+        expect(a.t.get_by_text(f'10 sales · ${rate * 10}.00', exact=True)).to_be_visible()
+        a.t.get_by_test_id('sales').press('Home')
+        expect(a.t.get_by_text('0 sales · $0.00', exact=True)).to_be_visible()
+        expect(a.t.get_by_text('$150.00 less than a $150 flat UGC fee.')).to_be_visible()
+        first = a.t.get_by_text('0–3s').inner_text()
+        a.click('Another script')
+        assert a.t.get_by_text('0–3s').inner_text() != first
+        a.click('Done')
+        expect(a.t.get_by_test_id('sales')).to_have_count(0)
+    a.done()
+
+
 JOBS = {
     'two-sided flow': two_sided,
     'landing 1440': lambda b: landing(b, 1440),
@@ -372,6 +394,7 @@ JOBS = {
     'account sync': sync,
     'motion': motion,
     'earn guide': earn_guide,
+    'creator kit': creator_kit,
 }
 
 

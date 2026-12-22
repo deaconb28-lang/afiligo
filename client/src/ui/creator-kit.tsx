@@ -7,6 +7,7 @@ import { APPS, approved, cash, DISCLOSURE, RATES } from '@/lib/model';
 import scripts from '@/lib/scripts.json';
 import { useStore } from '@/lib/store';
 import { Chip } from '@/ui/kit';
+import { rangeKeys } from '@/ui/range';
 import { C, face } from '@/ui/theme';
 
 export function CreatorKit({ i }: { i: number }) {
@@ -29,7 +30,7 @@ export function CreatorKit({ i }: { i: number }) {
           <Text style={styles.title}>{APPS[i]} creator kit</Text>
           <Text style={styles.body}>Estimate at {cash(rate)} per qualifying subscriber</Text>
           <Text style={styles.title}>{sales} sales · {cash(sales * rate)}</Text>
-          <Slider accessibilityLabel="Qualifying sales" minimumValue={0} maximumValue={100} step={1} value={sales} onValueChange={count} minimumTrackTintColor={C.ink} thumbTintColor={C.green} />
+          <View testID="sales" {...rangeKeys('Qualifying sales', sales, count)}><Slider accessibilityLabel="Qualifying sales" minimumValue={0} maximumValue={100} step={1} value={sales} onValueChange={count} minimumTrackTintColor={C.ink} thumbTintColor={C.green} /></View>
           <Text style={styles.body}>{gap ? cash(Math.abs(gap)) + (gap > 0 ? ' more' : ' less') + ' than a $150 flat UGC fee.' : 'Equal to a $150 flat UGC fee.'}</Text>
           <Text style={styles.title}>20-second script</Text>
           <Text style={styles.body}>{script}</Text>

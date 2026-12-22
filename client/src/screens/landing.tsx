@@ -9,6 +9,7 @@ import { APPS, cash, feeRate, money, unit, type Source } from '@/lib/model';
 import { creatorEntry, developerEntry } from '@/lib/nav';
 import { Wordmark } from '@/ui/brand';
 import { Ic, Pic, T, type TProps } from '@/ui/kit';
+import { rangeKeys } from '@/ui/range';
 import { LayoutCtx, TextCtx } from '@/ui/theme';
 
 const LIME = '#c1fb47';
@@ -98,17 +99,6 @@ function Question({ q, a }: { q: string; a: string }) {
     </View>
   );
 }
-
-/** The slider's web build ignores the keyboard, so the browser gets the usual range keys and ARIA values. */
-const rangeKeys = (value: number, set: (v: number) => void) => Platform.OS !== 'web' ? {} : ({
-  role: 'slider', tabIndex: 0, 'aria-label': 'Creator commission', 'aria-valuemin': 1, 'aria-valuemax': 100, 'aria-valuenow': value,
-  onKeyDown: (e: { key: string; preventDefault: () => void }) => {
-    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -100, End: 100 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    set(clamp(1, value + step, 100));
-  },
-} as object);
 
 const SOURCES: [Source, string][] = [['Marketplace', 'AfiliGo marketplace · 20%'], ['Direct', 'My own invitation · 5%']];
 
@@ -259,7 +249,7 @@ export function Landing() {
               <Label color={LIME}>Commission calculator</Label>
               <H2 size={small ? 38 : h2} color="#fff" style={{ marginTop: 16, marginBottom: 30 }}>What does one sale cost?</H2>
               <View style={{ flexDirection: 'row', gap: 11, marginBottom: 8 }}><T color="#ddd">Creator commission</T><T w={700} color="#ddd">{money(fee * 100)}</T></View>
-              <View testID="reward" {...rangeKeys(fee, setFee)}>
+              <View testID="reward" {...rangeKeys('Creator commission', fee, setFee, 1)}>
                 <Slider accessibilityLabel="Creator commission" minimumValue={1} maximumValue={100} step={1} value={fee} onValueChange={(v) => setFee(Math.round(v))}
                   minimumTrackTintColor={LIME} maximumTrackTintColor="#5b5d59" thumbTintColor={LIME} style={{ width: '100%', height: 22 }} />
               </View>

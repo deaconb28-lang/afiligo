@@ -95,6 +95,7 @@ The last column lists the end-to-end scenarios that also use the screen's contro
 | Notification preview never changes a balance; mute persists | `/creator/alerts` | `two-sided flow` |
 | Splash, transitions, confetti, reduced motion | `src/ui` | `motion` |
 | How to earn guide | `src/ui/earn-guide.tsx`, opened from connected, campaign details, link ready and captions | `earn guide` |
+| Scripts and earnings calculator | `src/ui/creator-kit.tsx`, opened from campaign details, link ready and captions | `creator kit` |
 | Expired attribution, self-referral, repeat transactions, low budget, disputes | `src/lib/model.ts` | `tests/model.test.ts` |
 
 ## Differences from the prototype
