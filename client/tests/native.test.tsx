@@ -8,6 +8,7 @@ import { closeDialog } from '@/lib/overlay';
 import { st, useStore } from '@/lib/store';
 
 jest.mock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('@/lib/sync', () => ({ startSync: async () => {}, useSync: () => ({ email: '', failed: false }) }));
 jest.mock('@/lib/sound', () => ({ chime: jest.fn() }));
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
 jest.mock('expo-video', () => ({ useVideoPlayer: () => ({}), VideoView: 'VideoView' }));

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { copy, linkMenu, shareLink } from '@/lib/actions';
-import { APPS, approved, CHANNELS, DISCLOSURE, money } from '@/lib/model';
+import { linkTotals, APPS, approved, CHANNELS, DISCLOSURE, money } from '@/lib/model';
 import { to } from '@/lib/nav';
 import { setUI, useStore, useUI } from '@/lib/store';
 import { matches, Search } from '@/ui/fields';
@@ -53,6 +53,7 @@ export function MyLinks() {
   const links = useStore((s) => s.links);
   const { arch } = useUI();
   const [q, setQ] = useState('');
+  const s = useStore();
   const shown = links.filter((l) => !!l.archived === !!arch);
   return (
     <Phone head="brand" tabs>
@@ -64,7 +65,7 @@ export function MyLinks() {
           <Row key={l.id} style={{ paddingVertical: 20, borderBottomWidth: 1, borderColor: C.line }}>
             <Press label={'Open ' + l.name + ' ' + l.path} onPress={() => to(`/creator/links/${l.id}`)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <Pic n={l.name as (typeof APPS)[number]} size={71} />
-              <Line title={l.name} sub={`${l.path}\n${l.clicks} clicks · ${l.sales} sales`} />
+              <Line title={l.name} sub={`${l.path}\n${l.clicks} clicks · ${linkTotals(s, l).sales} sales`} />
             </Press>
             <IconBtn n="copy" label={'Copy ' + l.path} onPress={() => copy(l.path)} />
           </Row>
@@ -77,11 +78,13 @@ export function MyLinks() {
 
 export function LinkInsights() {
   const l = useLink();
+  const s = useStore();
   if (!l) return MISSING;
+  const { sales, earned } = linkTotals(s, l);
   const rows = [
     ['arrow-up-right', 'Clicks', String(l.clicks)],
-    ['wallet', 'Sales', String(l.sales)],
-    ['chart-no-axes-column', 'Conversion rate', (l.clicks ? (100 * l.sales) / l.clicks : 0).toFixed(1) + '%'],
+    ['wallet', 'Sales', String(sales)],
+    ['chart-no-axes-column', 'Conversion rate', (l.clicks ? (100 * sales) / l.clicks : 0).toFixed(1) + '%'],
   ] as const;
   return (
     <Phone head="brand" tabs>
@@ -91,8 +94,8 @@ export function LinkInsights() {
         <Line title={l.name} sub={`${l.label}\n${l.channel} · 30 days`} />
         <IconBtn n="ellipsis" label="Link options" onPress={() => linkMenu(l)} />
       </Row>
-      <Arrive><GreenBox wave style={{ height: 118.6 }}><B lh={1.25}>Total earned</B><Big>{money(l.earned)}</Big></GreenBox></Arrive>
-      <Bars height={135.8} values={[22, 43, 56, 74, 100].map((n) => (l.earned ? n : 1))} />
+      <Arrive><GreenBox wave style={{ height: 118.6 }}><B lh={1.25}>Total earned</B><Big>{money(earned)}</Big></GreenBox></Arrive>
+      <Bars height={135.8} values={[22, 43, 56, 74, 100].map((n) => (earned ? n : 1))} />
       <Between>{['Nov 4', 'Nov 11', 'Nov 18', 'Nov 25', 'Dec 2'].map((d) => <Small key={d}>{d}</Small>)}</Between>
       <Box>{rows.map(([icon, t, v]) => <Menu key={t} sep icon={icon} title={t} end={<B>{v}</B>} onPress={() => linkMenu(l)} />)}</Box>
     </Phone>

@@ -4,7 +4,7 @@ import { BackHandler, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollVi
 import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { closeDialog, useOverlay, type Dialog as DialogModel, type InputRef } from '@/lib/overlay';
+import { closeDialog, useOverlay, type Dialog as DialogModel, type InputKind, type InputRef } from '@/lib/overlay';
 import { Input } from './fields';
 import { EASE, Press, T } from './kit';
 import { Confetti } from './motion';
@@ -21,7 +21,7 @@ export function Unscaled({ children }: { children: ReactNode }) {
   );
 }
 
-function DialogInput({ label, model, kind }: { label: string; model: InputRef; kind: 'text' | 'area' | 'number' }) {
+function DialogInput({ label, model, kind }: { label: string; model: InputRef; kind: InputKind }) {
   return (
     <View style={{ marginTop: 12 }}>
       <T w={700}>{label}</T>
@@ -31,7 +31,10 @@ function DialogInput({ label, model, kind }: { label: string; model: InputRef; k
         // Dialog fields are uncontrolled: the action that opened the dialog reads the reference on submit.
         onChange={(v) => Object.assign(model, { value: v })}
         area={kind === 'area'}
-        inputMode={kind === 'number' ? 'decimal' : 'text'}
+        inputMode={kind === 'number' ? 'decimal' : kind === 'email' ? 'email' : 'text'}
+        secureTextEntry={kind === 'password'}
+        autoCapitalize={kind === 'email' || kind === 'password' ? 'none' : undefined}
+        autoComplete={kind === 'email' ? 'email' : kind === 'password' ? 'current-password' : 'off'}
         w={400}
         padV={12}
         padH={12}

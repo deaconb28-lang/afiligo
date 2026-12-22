@@ -64,7 +64,7 @@ export function Discover() {
           return (
             <Menu key={i} sep padV={9} art={<AppIcon i={i} z={62} />} title={APPS[i]} onPress={() => openApp(i)}
               sub={r.fresh ? 'New' : rank === 3 ? `${r.speed} days to pay` : `${r.win}% earned · ${cash(r.epc)} EPC`}
-              end={<B>{paused(i) ? 'Paused' : money(i ? RATES[i] : s.fee)}</B>} />
+              end={<B>{paused(i) ? 'Paused' : money(i ? RATES[i] : s.config.fee)}</B>} />
           );
         })}
       </View>
@@ -144,7 +144,7 @@ export function AppTrust() {
     <Phone>
       <H1>App reputation</H1>
       <Row><AppIcon i={i} z={84} /><Line title={APPS[i]} sub="Verified app owner" /></Row>
-      <Note soft><Ic n="shield-check" z={39} /><Line title="Tracking checked" sub={i ? 'Demo purchase matched' : money(free(s)) + ' available'} /></Note>
+      <Note soft><Pic n="shield3d" size={48} plain /><Line title="Tracking checked" sub={i ? 'Demo purchase matched' : money(free(s)) + ' available'} /></Note>
       {rows.map(([t, n]) => <Pair key={t} t={t} v={v.fresh ? '—' : n} />)}
       <Sub>{v.fresh ? 'New campaign · insufficient data' : v.sample + ' creators · illustrative 30-day history'}</Sub>
       <Flex />
@@ -193,7 +193,7 @@ export function CreateLink() {
       <Field label="Link name" gap={4} padV={9} value={s.label} onChange={(label) => patch({ label })} />
       <Select label="Destination" gap={4} padV={9} value={s.dest} options={['App Store', 'Landing page']} onChange={(dest) => patch({ dest })} />
       <B>Link preview</B>
-      <Note><Ic n="link" /><B numberOfLines={1}>{linkPath(s, i)}</B></Note>
+      <Note><Pic n="link3d" size={34} plain /><B numberOfLines={1}>{linkPath(s, i)}</B></Note>
       <Flex />
       <Cta onPress={() => makeLink(i)}>Create link</Cta>
     </Phone>

@@ -9,7 +9,7 @@ import {
 } from '@/lib/actions';
 import { saveText } from '@/lib/files';
 import {
-  APPS, cash, CHANNELS, clicks, defaults, feeRate, free, LEDGER_FILTERS, ledgerRows, money, NAMES, overview, pendingApps, recommend, reward, unit,
+  APPS, book, cash, cents, CHANNELS, clicks, defaults, feeRate, free, LEDGER_FILTERS, ledgerRows, money, NAMES, overview, pendingApps, recommend, reward, unit,
   type Campaign, type Source,
 } from '@/lib/model';
 import { creatorEntry, to } from '@/lib/nav';
@@ -98,6 +98,7 @@ const NewCampaign = () => (
 );
 export function Overview() {
   const s = useStore();
+  const b = book(s);
   const { period } = useUI();
   const { narrow } = useDeskLayout();
   const o = overview(s, period);
@@ -116,10 +117,10 @@ export function Overview() {
           <GreenBox style={{ flexGrow: 1, minHeight: 309.5 }}>
             <Box gap={14} style={{ flexGrow: 1 }}>
               <H2>Cost per subscriber</H2>
-              <Big>{s.sales ? cash(s.spent / s.sales) : '—'}</Big>
+              <Big>{b.sales ? cash(b.spent / b.sales) : '—'}</Big>
               <Flex />
-              <Pair t="Creator rewards">{cash(s.comm)}</Pair>
-              <Pair t="AfiliGo fees">{cash(s.spent - s.comm)}</Pair>
+              <Pair t="Creator rewards">{cash(b.comm)}</Pair>
+              <Pair t="AfiliGo fees">{cash(b.spent - b.comm)}</Pair>
               <Flex />
             </Box>
           </GreenBox>
@@ -151,6 +152,7 @@ function Ledger() {
 
 export function Campaigns() {
   const s = useStore();
+  const b = book(s);
   const { segment, txn } = useUI();
   const { narrow } = useDeskLayout();
   const total = clicks(s).reduce((a, c) => a + c, 0);
@@ -174,8 +176,8 @@ export function Campaigns() {
               <Cta tone="outline" icon={s.live ? 'pause' : 'play'} onPress={toggleLive}>{s.live ? 'Pause' : 'Resume'}</Cta>
             </Row>
           </Between>
-          <Edge><Between style={wrapIf(narrow)}><H3>{`${money(s.spent)} of ${money(s.cap)} spent`}</H3><Sub>{money(free(s)) + ' available'}</Sub></Between><Progress value={(100 * s.spent) / s.cap} /></Edge>
-          <Edge><Kpis padV={0} items={[['Clicks', total], ['Sales', s.sales], ['Conversion', ((100 * s.sales) / Math.max(1, total)).toFixed(2) + '%']]} /></Edge>
+          <Edge><Between style={wrapIf(narrow)}><H3>{`${money(b.spent)} of ${money(s.cap)} spent`}</H3><Sub>{money(free(s)) + ' available'}</Sub></Between><Progress value={(100 * b.spent) / s.cap} /></Edge>
+          <Edge><Kpis padV={0} items={[['Clicks', total], ['Sales', b.sales], ['Conversion', ((100 * b.sales) / Math.max(1, total)).toFixed(2) + '%']]} /></Edge>
           <Between style={wrapIf(narrow)}>
             <H2>Recent conversions</H2>
             <Row>
@@ -234,8 +236,8 @@ export function CampaignBuilder() {
   // Opening the builder always leaves a draft behind, seeded from the live campaign or the calculator link.
   useEffect(() => {
     const fee = Number(params.fee);
-    if (fee > 0) applyCalculator(fee, params.source === 'Direct' ? 'Direct' : 'Marketplace');
-    else if (!st().draft) patch({ draft: { ...st().config, cap: st().cap, fee: st().fee } });
+    if (fee > 0) applyCalculator(cents(fee), params.source === 'Direct' ? 'Direct' : 'Marketplace');
+    else if (!st().draft) patch({ draft: { ...st().config, cap: st().cap, fee: st().config.fee } });
   }, [params.fee, params.source]);
   const a: Campaign = { ...defaults(), ...draft };
   const set = (p: Partial<Campaign>) => patch({ draft: { ...a, ...st().draft, ...p } });
@@ -256,11 +258,11 @@ export function CampaignBuilder() {
           <Box gap={14}>
             <Between><H2>Rocco Annual</H2><Badge>Affiliate</Badge></Between>
             <Sub>Applications require your approval before a link can be issued.</Sub>
-            <Field number gap={15} label="Commission" value={a.fee} onChange={(v) => set({ fee: Number(v) || 0 })} />
+            <Field number gap={15} label="Commission" value={a.fee / 100} onChange={(v) => set({ fee: cents(v) })} />
             <Field gap={15} label="Ideal audience" value={a.audience} onChange={(audience) => set({ audience })} />
             <Field gap={15} label="Affiliate guidelines" value={a.brief} onChange={(brief) => set({ brief })} />
             <Row style={{ alignItems: 'flex-end' }}>
-              <Field number gap={15} style={half} label="Campaign budget" value={a.cap} onChange={(v) => set({ cap: Number(v) || 0 })} />
+              <Field number gap={15} style={half} label="Campaign budget" value={a.cap / 100} onChange={(v) => set({ cap: cents(v) })} />
               <Select gap={15} style={half} label="Access" options={['Open to all', 'Invite only']} value={a.access} onChange={(access) => set({ access })} />
             </Row>
             <Row>
@@ -413,12 +415,13 @@ export function FindCreators() {
 /* ---------- money ---------- */
 export function Payouts() {
   const s = useStore();
+  const b = book(s);
   const { txn } = useUI();
   const { narrow } = useDeskLayout();
   return (
     <Desk>
       <Head title="Payouts"><Chip onPress={() => to('/developer/funding')}>Funding</Chip><Cta tone="outline" onPress={report}>Export CSV</Cta></Head>
-      <Kpis items={[['Creator commissions', money(s.comm)], ['AfiliGo fees', money(s.spent - s.comm)], ['Total spend', money(s.spent)]]} />
+      <Kpis items={[['Creator commissions', money(b.comm)], ['AfiliGo fees', money(b.spent - b.comm)], ['Total spend', money(b.spent)]]} />
       <Between style={wrapIf(narrow)}><H2>Commission ledger</H2><Chips items={LEDGER_FILTERS} sel={txn} onSelect={(i) => setUI({ txn: i })} /></Between>
       <Ledger />
       <Between style={wrapIf(narrow)}><Sub style={kit.grow}>New activity uses the current campaign’s reward terms.</Sub><Chip onPress={eventsDemo}>Simulate activity</Chip></Between>
@@ -428,12 +431,13 @@ export function Payouts() {
 
 export function Funding() {
   const s = useStore();
+  const b = book(s);
   const disputes = s.events.filter((e) => e.status === 'Disputed');
   return (
     <Desk>
       <Head title="Funding"><Cta tone="black" onPress={topUp}>Add funds</Cta></Head>
-      <Kpis items={[['Available', money(free(s))], ['Committed', money(s.spent)], ['Budget', money(s.cap)]]} />
-      <Progress value={(s.spent / s.cap) * 100} />
+      <Kpis items={[['Available', money(free(s))], ['Committed', money(b.spent)], ['Budget', money(s.cap)]]} />
+      <Progress value={(b.spent / s.cap) * 100} />
       <TwoCol
         a={
           <Edge>
@@ -460,10 +464,11 @@ export function Funding() {
 const ACTIVATION: [string, number][] = [['Published within 48 hours', 40], ['Earned within seven days', 25], ['Returned next month', 60], ['Promoted multiple apps', 30]];
 export function Insights() {
   const s = useStore();
+  const b = book(s);
   return (
     <Desk>
       <Head title="Performance"><Chip onPress={() => to('/developer/plans')}>Manage plan</Chip></Head>
-      <Kpis items={[['Sales', s.sales], ['Blended CAC', s.sales ? cash(s.spent / s.sales) : '—'], ['Reversals', s.events.filter((e) => e.status === 'Reversed').length]]} />
+      <Kpis items={[['Sales', b.sales], ['Blended CAC', b.sales ? cash(b.spent / b.sales) : '—'], ['Reversals', s.events.filter((e) => e.status === 'Reversed').length]]} />
       <TwoCol
         a={
           <Edge>
@@ -499,7 +504,7 @@ export function Plans() {
       <TwoCol
         a={
           <Edge>
-            <Kicker>Launch</Kicker>
+            <Between><Kicker>Launch</Kicker><Pic n="rocket3d" size={64} plain style={{ marginVertical: -20 }} /></Between>
             <Big>Free</Big>
             <Sub>Start a program, invite creators and track their sales.</Sub>
             <Row><Ic n="check" /><T>5% on direct creator rewards</T></Row>
@@ -510,7 +515,7 @@ export function Plans() {
         b={
           <GreenBox>
             <Box gap={24}>
-              <Kicker>Developer Pro</Kicker>
+              <Between><Kicker>Developer Pro</Kicker><Pic n="trophy3d" size={64} plain style={{ marginVertical: -20 }} /></Between>
               <Big>$49 / mo</Big>
               <Sub>Cohort analytics, campaign suggestions and workflow rules.</Sub>
               <Cta tone="black" onPress={() => {
@@ -522,7 +527,7 @@ export function Plans() {
         } />
       <H2>Compare costs</H2>
       <Table cols={['Source', 'Creator reward', 'AfiliGo fee', 'Total cost']} widths={[403, 331, 238, 230]} rowHeight={50}
-        rows={[['Developer invite', 0.05], ['Marketplace', 0.2]].map(([t, r]) => [t, cash(s.fee), cash(s.fee * Number(r)), cash(unit(s.fee, Number(r)))])} />
+        rows={[['Developer invite', 0.05], ['Marketplace', 0.2]].map(([t, r]) => [t, cash(s.config.fee), cash(s.config.fee * Number(r)), cash(unit(s.config.fee, Number(r)))])} />
       <Between style={wrapIf(narrow)}>
         <Line title="Managed recruitment" sub="Request a custom campaign brief for your app." />
         <Cta tone="outline" onPress={() => logRequest('Describe your campaign', s.config.audience, 'Request saved in demo')}>Request a demo quote</Cta>
@@ -535,12 +540,13 @@ const TABS: [string, IconName][] = [['App profile', 'user-round'], ['Team', 'use
 const INVOICES: [number, string][] = [[10483, 'Dec 31, 2024'], [10376, 'Nov 30, 2024'], [10261, 'Oct 31, 2024']];
 export function Billing() {
   const s = useStore();
+  const b = book(s);
   const { k, narrow } = useDeskLayout();
-  const [cap, setCap] = useState(String(s.cap));
+  const [cap, setCap] = useState(String(s.cap / 100));
   const [saved, setSaved] = useState(s.cap);
   if (saved !== s.cap) {
     setSaved(s.cap);
-    setCap(String(s.cap));
+    setCap(String(s.cap / 100));
   }
   const tab = (i: number) => [
     () => info('App profile', 'Rocco · iOS · ' + s.bundle),
@@ -563,14 +569,14 @@ export function Billing() {
             <Between><T>Monthly cap</T><Box style={{ width: narrow ? 180 : 362 }}><Input accessibilityLabel="Monthly cap" value={cap} onChange={setCap} inputMode="decimal" /></Box></Between>
             <Pair t="Alert at"><Chip end="chevron-down" onPress={() => choose('Alert at', ['50', '75', '80', '90'], (v) => patch({ alert: +v }))}>{s.alert + '%'}</Chip></Pair>
             <Between><Line title="Auto-pause at limit" sub="Automatically pause new spend at the monthly cap." /><Chip on={s.auto} label="Auto-pause" onPress={() => patch({ auto: !s.auto })}>{s.auto ? '✓ On' : 'Off'}</Chip></Between>
-            <Row><Flex /><Cta onPress={() => saveCap(+cap)}>Save changes</Cta></Row>
+            <Row><Flex /><Cta onPress={() => saveCap(cents(cap))}>Save changes</Cta></Row>
           </Edge>
         }
         b={
           <Box gap={14} style={{ flexGrow: 1, borderRadius: 22, overflow: 'hidden', padding: 40, minHeight: 260 }}>
             <LinearGradient colors={['#f1ffda', '#e3ffa1']} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 22 * k }]} />
             <Wave />
-            <H2>Current spend</H2><Big>{money(s.spent)}</Big><H2>{money(free(s)) + ' available'}</H2>
+            <H2>Current spend</H2><Big>{money(b.spent)}</Big><H2>{money(free(s)) + ' available'}</H2>
           </Box>
         } />
       <H2>Invoice history</H2>

@@ -3,7 +3,7 @@ import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { info } from '@/lib/actions';
+import { eventsDemo, info, resetDemo } from '@/lib/actions';
 import { pendingApps } from '@/lib/model';
 import { to } from '@/lib/nav';
 import { useStore } from '@/lib/store';
@@ -55,6 +55,13 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <View style={{ flexGrow: 1 }} />
       {!!onNavigate && (
         <Press label="Switch role" onPress={() => go('/demo')} size={22} style={item}><Ic n="refresh-cw" z={26} /><T>Switch role</T></Press>
+      )}
+      {!!onNavigate && Platform.OS !== 'web' && (
+        // The website keeps these in its top bar.
+        <>
+          <Press label="Simulate activity" onPress={() => { onNavigate(); eventsDemo(); }} size={22} style={item}><Ic n="play" z={26} /><T>Simulate activity</T></Press>
+          <Press label="Reset demo" onPress={() => { onNavigate(); resetDemo(); }} size={22} style={item}><Ic n="trash-2" z={26} /><T>Reset demo</T></Press>
+        </>
       )}
       <Press label="Account" onPress={() => info('Rocco', `Workspace owner · ${plan} plan`)} size={22} style={item}>
         <Pic n="owner" size={44} circle /><T>Deacon</T><Flex /><Ic n="chevron-down" />

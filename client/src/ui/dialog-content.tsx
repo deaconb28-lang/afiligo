@@ -10,6 +10,11 @@ import images, { type ImageKey } from './images';
 import { B, Pic, Row, T } from './kit';
 import { Arrive } from './motion';
 
+/** 3D icon above a dialog's fields. */
+export const Art = ({ n }: { n: ImageKey }) => (
+  <Arrive ms={350} style={{ alignItems: 'center', marginBottom: 10 }}><Pic n={n} fit="contain" plain size={104} /></Arrive>
+);
+
 /** Lime sale notification card. */
 export function ChaCard({ pay }: { pay: number }) {
   return (

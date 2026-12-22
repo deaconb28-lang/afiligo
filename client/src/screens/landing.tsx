@@ -1,11 +1,12 @@
 import Slider from '@react-native-community/slider';
-import { Link, type Href } from 'expo-router';
+import { Link, router, type Href } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
 import { choose } from '@/lib/actions';
 import { APPS, cash, feeRate, money, unit, type Source } from '@/lib/model';
+import { creatorEntry, developerEntry } from '@/lib/nav';
 import { Wordmark } from '@/ui/brand';
 import { Ic, Pic, T, type TProps } from '@/ui/kit';
 import { LayoutCtx, TextCtx } from '@/ui/theme';
@@ -111,6 +112,12 @@ const rangeKeys = (value: number, set: (v: number) => void) => Platform.OS !== '
 
 const SOURCES: [Source, string][] = [['Marketplace', 'AfiliGo marketplace · 20%'], ['Direct', 'My own invitation · 5%']];
 
+/** Addresses the prototype used, such as /#creator, so existing links keep working. */
+const FRAGMENTS: Record<string, () => string> = {
+  creator: creatorEntry, developer: developerEntry, demo: () => '/demo', alerts: () => '/creator/alerts?preview=1',
+  assistant: () => '/developer/assistant', draft: () => '/developer/campaigns/new?fee=15&source=Marketplace',
+};
+
 const H2 = (p: TProps) => <T accessibilityRole="header" em={-0.053} lh={1.04} w={790} {...p} />;
 
 export function Landing() {
@@ -121,6 +128,22 @@ export function Landing() {
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const marks = useRef<Record<string, number>>({});
   const jump = (id: string) => scroller.current?.scrollTo({ y: marks.current[id] ?? 0, animated: true });
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    let timer: ReturnType<typeof setTimeout>;
+    const follow = () => {
+      const id = window.location.hash.slice(1);
+      if (FRAGMENTS[id]) router.replace(FRAGMENTS[id]() as Href);
+      // Sections report their position once laid out.
+      else if (id) timer = setTimeout(() => scroller.current?.scrollTo({ y: marks.current[id] ?? 0, animated: false }), 250);
+    };
+    follow();
+    window.addEventListener('hashchange', follow);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('hashchange', follow);
+    };
+  }, []);
   const [fee, setFee] = useState(15);
   const [source, setSource] = useState<Source>('Marketplace');
   const rate = feeRate(source);
@@ -235,7 +258,7 @@ export function Landing() {
             <View style={small ? undefined : { flex: 1 }}>
               <Label color={LIME}>Commission calculator</Label>
               <H2 size={small ? 38 : h2} color="#fff" style={{ marginTop: 16, marginBottom: 30 }}>What does one sale cost?</H2>
-              <View style={{ flexDirection: 'row', gap: 11, marginBottom: 8 }}><T color="#ddd">Creator commission</T><T w={700} color="#ddd">{money(fee)}</T></View>
+              <View style={{ flexDirection: 'row', gap: 11, marginBottom: 8 }}><T color="#ddd">Creator commission</T><T w={700} color="#ddd">{money(fee * 100)}</T></View>
               <View testID="reward" {...rangeKeys(fee, setFee)}>
                 <Slider accessibilityLabel="Creator commission" minimumValue={1} maximumValue={100} step={1} value={fee} onValueChange={(v) => setFee(Math.round(v))}
                   minimumTrackTintColor={LIME} maximumTrackTintColor="#5b5d59" thumbTintColor={LIME} style={{ width: '100%', height: 22 }} />
@@ -249,9 +272,9 @@ export function Landing() {
             <View style={small ? undefined : { flex: 1 }}><View accessibilityLiveRegion="polite" style={{ backgroundColor: '#252623', borderRadius: 23, padding: small ? 20 : 32 }}>
               <TextCtx.Provider value={{ size: 17, w: 400, ls: -0.255, lh: 1.4, family: 'Tight', color: '#fff' }}>
                 <T>Developer cost per sale</T>
-                <T testID="total" size={small ? 58 : 82} em={-0.055} lh={1.2} w={800} color={LIME}>{cash(unit(fee, rate))}</T>
-                {calcRow('Creator earns', cash(fee))}
-                {calcRow('AfiliGo fee', cash(fee * rate))}
+                <T testID="total" size={small ? 58 : 82} em={-0.055} lh={1.2} w={800} color={LIME}>{cash(unit(fee * 100, rate))}</T>
+                {calcRow('Creator earns', cash(fee * 100))}
+                {calcRow('AfiliGo fee', cash(fee * 100 * rate))}
                 <T size={14.2} lh={1.68} color="#c6c8c4">The developer pays the fee on top of the commission. These are example rates for the demo.</T>
                 <TextLink size={small ? 16 : 18} color={LIME} href={`/developer/campaigns/new?fee=${fee}&source=${source}`}>Try these numbers in a campaign →</TextLink>
               </TextCtx.Provider>

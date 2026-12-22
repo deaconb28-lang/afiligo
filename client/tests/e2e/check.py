@@ -42,7 +42,21 @@ class App:
     @property
     def s(self):
         self.t.wait_for_timeout(120)
-        return json.loads(self.t.evaluate("localStorage.getItem('afiligo.state.v1')") or '{}')
+        return json.loads(self.t.evaluate("localStorage.getItem('afiligo.state.v2')") or '{}')
+
+    @property
+    def book(self):
+        """The same totals the app derives, recomputed from saved events in dollars."""
+        s = self.s
+        o, events = s['opening'], s['events']
+        base = o if o and not s['launched'] else {'spent': 0, 'sales': 0}
+        now = [e for e in events if e['cycle'] == s['cycle'] and e['status'] != 'Reversed']
+        cents = {
+            'pending': sum(e['pay'] for e in events if e['status'] in ('Pending', 'Disputed')) + (o['pending'] if o and not o['released'] else 0),
+            'bal': sum(e['pay'] for e in events if e['status'] == 'Cleared') + (o['cleared'] + (o['pending'] if o['released'] else 0) if o else 0) - sum(t['amount'] for t in s['transfers']),
+            'spent': base['spent'] + sum(e['cost'] for e in now),
+        }
+        return {'sales': base['sales'] + len(now), **{k: v / 100 for k, v in cents.items()}}
 
     def fits(self):
         assert self.t.evaluate('document.documentElement.scrollWidth <= innerWidth'), self.t.url
@@ -78,29 +92,29 @@ def two_sided(browser):
     a.click('Add app', 'Rocco', 'Public view', 'Rocco')
     assert a.s['storeHits'] == 87
     a.click('Done', 'Ch-ching!')
-    assert a.s['pending'] == 315 and not a.s['events']
+    assert a.book['pending'] == 315 and not a.s['events']
     a.click('View notifications', 'Sale sound')
     assert a.s['sound'] is False
     a.click('+ Sale', 'Confirm test sale', 'Developer ledger')
     a.at('/developer/payouts')
-    assert (a.s['pending'], a.s['spent'], len(a.s['events'])) == (330, 1026, 1)
+    assert (a.book['pending'], a.book['spent'], len(a.s['events'])) == (330, 1026, 1)
     a.click('Events', 'Advance 30 days & clear eligible rewards')
-    assert (a.s['pending'], a.s['bal']) == (0, 855)
+    assert (a.book['pending'], a.book['bal']) == (0, 855)
     a.open('/creator/earnings')
     a.click('Cash out', 'Confirm transfer', 'Done')
-    assert a.s['bal'] == 0
+    assert a.book['bal'] == 0
     a.t.reload()
     assert a.s['applications']['0']['status'] == 'Approved' and a.s['sound'] is False
     a.open('/developer/campaigns/plan')
     a.t.get_by_label('Maximum acquisition cost ($)').fill('42')
     a.click('Recruitment: Marketplace', 'Direct', 'Use recommendation')
     a.at('/developer/campaigns/new')
-    assert a.s['draft']['fee'] == 40
+    assert a.s['draft']['fee'] == 4000
     a.click('Launch campaign', 'Launch demo campaign', '+ Sale', 'Confirm test sale', 'Developer ledger')
-    assert a.s['spent'] == 42
+    assert a.book['spent'] == 42
     a.t.get_by_role('button', name=re.compile('Annual subscriber')).locator('visible=true').first.click()
     a.click('Simulate verified refund')
-    assert (a.s['spent'], a.s['sales'], a.s['pending']) == (0, 0, 0)
+    assert (a.book['spent'], a.book['sales'], a.book['pending']) == (0, 0, 0)
     a.open('/developer/assistant')
     a.click('ChatGPT', 'Connect')
     a.at('/developer/assistant/chatgpt')
@@ -108,6 +122,130 @@ def two_sided(browser):
     a.at('/demo')
     assert '0' not in a.s['applications']
     a.done()
+
+
+def first_sale(browser):
+    """The handoff's acceptance path, from an empty workspace, on one phone."""
+    a = App(browser, 390, 844)
+    a.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    a.open('/demo')
+    a.click('Reset', 'Start empty · First sale walkthrough')
+    a.click('Developer', role='tab')
+    a.at('/developer/connect')
+    a.open('/developer/campaigns/new')
+    a.t.get_by_label('Commission', exact=True).fill('15')
+    a.t.get_by_label('Campaign budget').fill('500')
+    a.click('Launch campaign', 'Launch demo campaign')
+    a.at('/developer/campaigns')
+    a.click('Creator', role='tab')
+    a.click('Continue with Apple', 'Continue', 'Instagram', 'Continue to Instagram', 'Allow demo connection', 'Explore campaigns',
+            'Rocco', 'Apply to promote', 'Submit application')
+    a.open('/creator/app/rocco/link')
+    a.at('/creator/app/rocco')
+    a.click('Developer', role='tab')
+    a.click('Decline', 'Confirm decline')
+    a.click('Creator', role='tab')
+    a.click('Alerts', role='tab')
+    a.click('Rocco application declined', 'Apply again', 'Submit application')
+    a.click('Developer', role='tab')
+    a.click('Approve')
+    a.click('Creator', role='tab')
+    a.click('Alerts', role='tab')
+    a.click('Rocco approved you', 'Get my link', 'Create link', 'Copy link')
+    assert 'afiligo.to/maya/rocco-1' in a.t.evaluate('navigator.clipboard.readText()')
+    a.click('View my links')
+    a.click('Profile', role='tab')
+    a.click('Add app', 'Rocco')
+    assert a.s['store'] == [0]
+    a.click('+ Sale')
+    a.t.get_by_role('button', name='Confirm test sale').dblclick()
+    assert a.book == {'sales': 1, 'pending': 15, 'bal': 0, 'spent': 18}, a.book
+    a.open('/developer/funding')
+    expect(a.t.get_by_text('$482').first).to_be_visible()
+    a.click('Test fraud checks', 'Repeat transaction ID')
+    assert a.book['sales'] == 1 and a.s['blocked'] == 1
+    a.click('Done', 'Events', 'Advance 30 days & clear eligible rewards')
+    a.open('/creator/earnings')
+    expect(a.t.get_by_test_id('balance')).to_have_text('$15.00')
+    a.click('Cash out')
+    a.t.get_by_role('button', name='Confirm transfer').dblclick()
+    a.at('/creator/receipt')
+    expect(a.t.get_by_text('Transfer started')).to_be_visible()
+    a.t.wait_for_timeout(200)
+    a.open('/creator/earnings')
+    expect(a.t.get_by_test_id('balance')).to_have_text('$0.00')
+    assert [t['amount'] for t in a.s['transfers']] == [1500]
+    a.done()
+
+
+def fragments(browser):
+    """Old prototype addresses still land in the right place."""
+    for name, path in {'creator': '/creator/welcome', 'developer': '/developer/connect', 'demo': '/demo', 'alerts': '/creator/alerts',
+                       'assistant': '/developer/assistant', 'draft': '/developer/campaigns/new'}.items():
+        a = App(browser, 1280)
+        a.open('/#' + name)
+        a.at(path)
+        a.done()
+    a = App(browser, 1280)
+    a.open('/#fees')
+    expect(a.t.get_by_test_id('total')).to_be_in_viewport()
+    a.done()
+
+
+def sync(browser):
+    """Account sync against a stand-in for Supabase: nothing is sent before sign-in, and a second device loads the save."""
+    rows, calls = {}, []
+
+    def backend(route):
+        request = route.request
+        cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+        if request.method == 'OPTIONS':
+            return route.fulfill(status=204, headers=cors)
+        calls.append(request.url)
+        body = {}
+        if '/auth/v1/token' in request.url:
+            assert request.post_data_json['email'] == 'maya@example.com'
+            user = {'id': '00000000-0000-4000-8000-000000000001', 'email': 'maya@example.com', 'aud': 'authenticated', 'app_metadata': {}, 'user_metadata': {}, 'created_at': '2026-01-01T00:00:00Z'}
+            body = {'access_token': 'a.e30.c', 'refresh_token': 'r', 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'user': user}
+        elif '/rest/v1/app_state' in request.url and request.method == 'POST':
+            rows['state'] = request.post_data_json['state']
+        elif '/rest/v1/app_state' in request.url:
+            body = [{'state': rows['state']}] if rows else []
+        route.fulfill(status=200, headers=cors, json=body)
+
+    def device():
+        a = App(browser, 390, 844)
+        a.context.route('**/*.supabase.co/**', backend)
+        a.open('/creator/settings')
+        a.click('Account sync')
+        return a
+
+    def sign_in(a):
+        a.t.get_by_label('Email').fill('maya@example.com')
+        a.t.get_by_label('Password').fill('correct horse')
+        a.click('Sign in to sync')
+        expect(a.t.get_by_text('Sync is on')).to_be_visible()
+
+    one = device()
+    one.t.wait_for_timeout(1500)
+    assert not calls, calls
+    sign_in(one)
+    assert rows['state']['handle'] == 'maya'
+    one.open('/creator/profile')
+    one.click('Edit profile')
+    one.t.get_by_label('Handle').fill('mayasync')
+    one.click('Save')
+    one.t.wait_for_timeout(1800)
+    assert rows['state']['handle'] == 'mayasync'
+
+    two = device()
+    sign_in(two)
+    assert two.s['handle'] == 'mayasync'
+    two.t.reload()
+    two.click('Account sync', 'Stop syncing on this device')
+    expect(two.t.get_by_text('Sync is off')).to_be_visible()
+    one.done()
+    two.done()
 
 
 def landing(browser, width):
@@ -140,7 +278,7 @@ def landing(browser, width):
     a.at('/developer/campaigns/new')
     expect(a.t.get_by_label('Commission', exact=True)).to_have_value('24')
     s = a.s
-    assert s['draft']['fee'] == 24 and s['draft']['source'] == 'Direct' and s['fee'] == 15
+    assert s['draft']['fee'] == 2400 and s['draft']['source'] == 'Direct' and s['config']['fee'] == 1500
     a.t.go_back()
     a.at('/')
     a.t.get_by_role('button', name='When can I cash out?').click()
@@ -210,6 +348,9 @@ JOBS = {
     'routes 390': lambda b: routes(b, 390),
     'routes 768': lambda b: routes(b, 768),
     'routes 1440': lambda b: routes(b, 1440),
+    'first sale': first_sale,
+    'fragments': fragments,
+    'account sync': sync,
     'motion': motion,
 }
 

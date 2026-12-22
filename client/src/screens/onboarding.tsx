@@ -4,6 +4,7 @@ import { View, type ViewStyle } from 'react-native';
 import { confirmP, showCha } from '@/lib/actions';
 import { CHANNELS, INTERESTS } from '@/lib/model';
 import { creatorEntry, developerEntry, to } from '@/lib/nav';
+import { services } from '@/lib/services';
 import { notify, openP } from '@/lib/overlay';
 import { patch, useStore } from '@/lib/store';
 import { Mark } from '@/ui/brand';
@@ -166,7 +167,8 @@ export function Permissions() {
       <Note soft><Ic n="lock-keyhole" z={44} /><B style={kit.grow}>We won’t post or read your messages.</B></Note>
       <Flex />
       <Sub center>You’ll sign in on {social}.</Sub>
-      <Cta onPress={() => confirmP('Connect ' + social + '?', 'Use @mayachen for this demo. No password or real account access is needed.', 'Allow demo connection', () => {
+      <Cta onPress={() => confirmP('Connect ' + social + '?', 'Use @mayachen for this demo. No password or real account access is needed.', 'Allow demo connection', async () => {
+        await services.channels.authorize(social);
         patch({ connected: true });
         to('/creator/connected');
       })}>{'Continue to ' + social}</Cta>
@@ -181,7 +183,7 @@ export function Connected() {
     <Phone head="brand" gap={10} celebrate>
       <HeroArt n="pass" max={310} min={200} />
       <H1>{'Profile\nconnected'}</H1>
-      <Note><Pic n="face" size={110} /><Line title="Maya Chen" sub={social + ' · @mayachen'} /><Ic n="badge-check" z={39} /></Note>
+      <Note><Pic n="face" size={110} /><Line title="Maya Chen" sub={social + ' · @mayachen'} /><Pic n="verified3d" size={46} plain /></Note>
       <Sub center>Apply to apps to unlock your links.</Sub>
       <Flex />
       <Cta onPress={() => to('/creator/discover')}>Explore campaigns</Cta>

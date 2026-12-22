@@ -1,18 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
-import { initialState, type State } from './model';
+import { freshState, initialState, revive, type State } from './model';
 
-const KEY = 'afiligo.state.v1';
+const KEY = 'afiligo.state.v2';
 
 /** Shared creator + developer state. Both roles read the same record, as in the prototype. */
 export const useStore = create<State>()(() => initialState());
 export const st = () => useStore.getState();
 
-let writing: ReturnType<typeof setTimeout> | undefined;
-function persist() {
-  clearTimeout(writing);
-  writing = setTimeout(() => AsyncStorage.setItem(KEY, JSON.stringify(st())).catch(() => {}), 60);
+/** Saves at once, so closing the app right after an action never loses it. */
+export function persist() {
+  AsyncStorage.setItem(KEY, JSON.stringify(st())).catch(() => {});
 }
 
 /** Runs a mutation against a private copy, then publishes and saves it. */
@@ -32,7 +31,8 @@ export const patch = (p: Partial<State>) => {
 export async function hydrate() {
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    if (raw) useStore.setState({ ...initialState(), ...JSON.parse(raw) }, true);
+    const saved = raw && revive(JSON.parse(raw));
+    if (saved) useStore.setState(saved, true);
   } catch {
     // A corrupt or unavailable store falls back to a fresh demo.
   }
@@ -48,8 +48,9 @@ const ui = () => ({
 export const useUI = create(() => ui());
 export const setUI = (p: Partial<ReturnType<typeof ui>>) => useUI.setState(p);
 
-export function reset() {
-  useStore.setState(initialState(), true);
+/** Back to the populated demo, or to an empty workspace for the first-sale walkthrough. */
+export function reset(fresh = false) {
+  useStore.setState(fresh ? freshState() : initialState(), true);
   setUI(ui());
   persist();
 }

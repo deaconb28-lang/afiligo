@@ -2,13 +2,15 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { Platform, View } from 'react-native';
 
-import { addStore, bank, copy, eventsDemo, historyList, info, openApp, receipt, resetDemo, savedApps, showCha, storeEdit, storeItem, transfer, visit } from '@/lib/actions';
+import { account, addStore, bank, copy, eventsDemo, historyList, info, openApp, receipt, resetDemo, savedApps, showCha, storeEdit, storeItem, transfer, visit } from '@/lib/actions';
 import { saveText } from '@/lib/files';
-import { activeLink, APPS, cash, DESC, RATES } from '@/lib/model';
+import { activeLink, APPS, book, cash, DESC, linkTotals, RATES } from '@/lib/model';
 import { back, to } from '@/lib/nav';
 import { notify } from '@/lib/overlay';
 import { chime } from '@/lib/sound';
 import { patch, st, useStore } from '@/lib/store';
+import { supabase } from '@/lib/supabase';
+import { useSync } from '@/lib/sync';
 import { B, Badge, Between, Big, Box, Chip, Cta, Edge, Flex, GreenBox, H1, H2, Ic, IconBtn, Kicker, Line, Menu, Mini, Note, Pic, Press, Row, Small, Stat, Sub, T } from '@/ui/kit';
 import { Arrive, CountUp } from '@/ui/motion';
 import { Phone } from '@/ui/phone';
@@ -34,7 +36,7 @@ export function Alerts() {
         <Press label="Show notifications" onPress={showCha} size={38} style={{ borderRadius: 22 }}>
           <GreenBox style={{ height: 138, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Box gap={6}><B>Ch-ching!</B><Small size={20}>Preview a sale notification</Small></Box>
-            <Ic n="play" z={34} />
+            <Pic n="bell3d" size={92} plain />
           </GreenBox>
         </Press>
       </Arrive>
@@ -48,7 +50,7 @@ export function Alerts() {
           <Menu key={inbox.length - i} sep art={<Pic n={APPS[x.i]} size={52} />} title={x.title} sub={x.body}
             onPress={() => (x.id ? receipt(events.find((e) => e.id === x.id)) : openApp(x.i))} />
         ))}
-        <Menu sep icon="badge-check" title="Welcome to AfiliGo" sub="Apply to an app to start earning." onPress={() => to('/creator/discover')} />
+        <Menu sep art={<Pic n="gift3d" size={52} plain />} title="Welcome to AfiliGo" sub="Apply to an app to start earning." onPress={() => to('/creator/discover')} />
       </View>
     </Phone>
   );
@@ -56,41 +58,45 @@ export function Alerts() {
 
 export function Earnings() {
   const s = useStore();
-  const samples = APPS.slice(1, Math.max(1, 3 - s.events.length));
+  const b = book(s);
+  const samples = s.opening ? APPS.slice(1, Math.max(1, 3 - s.events.length)) : [];
   return (
     <Phone head="brand" tabs padTop={45}>
       <H1>Earnings</H1>
       <Arrive>
         <GreenBox wave style={{ minHeight: 226 }}>
           <T>Available balance</T>
-          <CountUp value={s.bal} testID="balance" />
+          <CountUp value={b.bal} testID="balance" />
           <Box style={{ alignItems: 'flex-start', marginTop: 30 }}>
-            <Chip tone="black" onPress={() => (s.bal ? to('/creator/cash-out') : notify('No cleared funds'))}>Cash out</Chip>
+            <Chip tone="black" onPress={() => (b.bal ? to('/creator/cash-out') : notify('No cleared funds'))}>Cash out</Chip>
           </Box>
         </GreenBox>
       </Arrive>
-      <Press label={'Pending ' + cash(s.pending)} tone="gray" onPress={eventsDemo} style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 14, borderRadius: 16 }}>
-        <T>Pending</T><T testID="pending">{cash(s.pending)}</T>
+      <Press label={'Pending ' + cash(b.pending)} tone="gray" onPress={eventsDemo} style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 14, borderRadius: 16 }}>
+        <T>Pending</T><T testID="pending">{cash(b.pending)}</T>
       </Press>
       <Between><H2>Activity</H2><Mini onPress={historyList}>History</Mini></Between>
       <View>
-        {s.events.slice(0, 3).map((e) => <Menu key={e.id} sep padV={9} icon="coins" title={e.type} sub={e.status} end={cash(e.pay)} onPress={() => receipt(e)} />)}
+        {s.events.slice(0, 3).map((e) => <Menu key={e.id} sep padV={9} art={<Pic n="coins3d" size={50} plain />} title={e.type} sub={e.status} end={cash(e.pay)} onPress={() => receipt(e)} />)}
         {samples.map((n) => (
           <Menu key={n} sep padV={9} art={<Pic n={n} size={50} />} title={n} sub="Annual subscription" end={'+' + cash(RATES[APPS.indexOf(n)])} onPress={() => to('/creator/links')} />
         ))}
+        {!s.events.length && !samples.length && <Sub>Your first commission will appear here.</Sub>}
       </View>
     </Phone>
   );
 }
 
 export function CashOut() {
-  const { bal, method } = useStore();
+  const s = useStore();
+  const { method } = s;
+  const { bal } = book(s);
   return (
     <Phone>
       <H1>Cash out</H1>
       <Arrive>
         <GreenBox wave style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Pic n="Rocco" size={76} />
+          <Pic n="wallet3d" size={86} plain />
           <View><T>Available</T><Big>{cash(bal)}</Big></View>
         </GreenBox>
       </Arrive>
@@ -105,8 +111,9 @@ export function CashOut() {
 }
 
 export function Receipt() {
-  const { paid, method } = useStore();
-  const amount = paid || 525;
+  const s = useStore();
+  const { method } = s;
+  const amount = book(s).paid || 52500;
   return (
     <Phone head="none" padTop={80} celebrate>
       <HeroArt n="plane" max={261} fixed style={{ marginBottom: 15 }} />
@@ -124,7 +131,7 @@ export function Receipt() {
 function Storefront({ pub }: { pub?: boolean }) {
   const s = useStore();
   const picks = s.store.filter((i) => activeLink(s, i));
-  const total = (key: 'sales' | 'clicks') => s.links.reduce((v, l) => v + l[key], 0);
+  const total = (key: 'sales' | 'clicks') => s.links.reduce((v, l) => v + (key === 'sales' ? linkTotals(s, l).sales : l.clicks), 0);
   return (
     <Phone head={pub ? 'back' : 'brand'} tabs={!pub} gap={14} right={pub ? undefined : <IconBtn n="settings" label="Settings" onPress={() => to('/creator/settings')} />}>
       <Between>
@@ -157,6 +164,7 @@ export const Profile = () => <Storefront />;
 export const PublicProfile = () => <Storefront pub />;
 
 export function CreatorSettings() {
+  const { email, failed } = useSync();
   const s = useStore();
   return (
     <Phone>
@@ -165,7 +173,8 @@ export function CreatorSettings() {
       <Menu icon="bookmark" title="Saved apps" onPress={savedApps} />
       <Menu icon="landmark" title="Payout method" sub={s.method} onPress={bank} />
       <Menu icon="bell" title="Notifications" onPress={() => to('/creator/alerts')} />
-      <Menu icon="refresh-cw" title="Switch role" onPress={() => to('/demo')} />
+      {!!supabase && <Menu icon="refresh-cw" title="Account sync" sub={failed ? 'Could not sync' : email || 'Use this demo on another device'} onPress={account} />}
+      <Menu icon="user-round" title="Switch role" onPress={() => to('/demo')} />
       <Menu icon="log-out" title="Sign out" onPress={() => {
         patch({ connected: false });
         to('/demo');

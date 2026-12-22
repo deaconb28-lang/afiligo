@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 
 import { agentStep, chat, choose, copy, launch, sale, toggleLive } from '@/lib/actions';
-import { defaults, money, NAMES, overview } from '@/lib/model';
+import { book, isSample, defaults, money, NAMES, overview } from '@/lib/model';
 import { to } from '@/lib/nav';
 import { notify } from '@/lib/overlay';
 import { patch, useStore } from '@/lib/store';
@@ -115,11 +115,12 @@ export function Assistant({ claude }: { claude: boolean }) {
   const [q, setQ] = useState('');
   const [turn, setTurn] = useState(0);
   // An untouched demo shows the sample conversation; otherwise the card reports live campaign figures.
-  const sample = !s.launched && s.sales === 56 && s.cap === 4500;
-  const [cap, spent, n, fee] = sample ? [500, 432, 24, 15] : [s.cap, s.spent, s.sales, s.fee];
+  const b = book(s);
+  const sample = isSample(s) && b.sales === 56 && s.cap === 450000;
+  const [cap, spent, n, fee] = sample ? [50000, 43200, 24, 1500] : [s.cap, b.spent, b.sales, s.config.fee];
   const room = Math.max(0, Math.floor((cap - spent) / (fee * 1.2)));
   const topic = 'Rocco ' + (claude ? 'launch' : 'campaign');
-  const terms = { ...defaults(), fee: 15, cap: 500 };
+  const terms = { ...defaults(), fee: 1500, cap: 50000 };
   const send = () => {
     chat(q);
     setQ('');

@@ -1,13 +1,15 @@
 /** User-facing flows shared by both roles. Dialog wording and order follow the prototype. */
 import * as Clipboard from 'expo-clipboard';
 
-import { ChaCard, MediaPreview, Storyboard } from '@/ui/dialog-content';
+import { Art, ChaCard, MediaPreview, Storyboard } from '@/ui/dialog-content';
 import { samples } from '@/ui/images';
 import { saveAsset, saveText } from './files';
 import * as m from './model';
 import { appHref, creatorEntry, developerEntry, to } from './nav';
 import { burst, notify, openP } from './overlay';
+import { services } from './services';
 import { chime } from './sound';
+import { signIn, stopSync, useSync } from './sync';
 import { patch, reset, setUI, st, update, type MediaItem, useUI } from './store';
 
 const { cash, money, APPS, NAMES } = m;
@@ -39,9 +41,35 @@ export function info(title: string, sub: string) {
 }
 
 export function resetDemo() {
-  confirmP('Reset demo?', 'Clear local changes, including test sales and links.', 'Start again', () => {
-    reset();
+  const go = (fresh: boolean) => () => {
+    reset(fresh);
     to('/demo');
+  };
+  openP('Reset demo?', 'Clear local changes, including test sales and links.', (p) => {
+    p.btn('Start again', go(false), 'lime');
+    p.btn('Start empty · First sale walkthrough', go(true));
+    p.btn('Cancel');
+  });
+}
+
+/** Account sync. Off until the person signs in. */
+export function account() {
+  const { email } = useSync.getState();
+  if (email) {
+    return openP('Account sync', `Signed in as ${email}. Changes save to your account.`, (p) =>
+      p.btn('Stop syncing on this device', () => {
+        stopSync().then(() => notify('Sync is off'));
+      }));
+  }
+  openP('Account sync', 'Open the same demo on your phone and computer. Signing in loads the demo saved to your account.', (p) => {
+    const mail = p.input('Email', '', 'email');
+    const pass = p.input('Password', '', 'password');
+    const go = (fresh: boolean) => () => {
+      if (!mail.value.includes('@') || pass.value.length < 8) return notify('Enter an email and a password of 8 or more characters');
+      signIn(mail.value, pass.value, fresh).then(notify, () => notify('Could not reach your account'));
+    };
+    p.btn('Sign in to sync', go(false), 'lime');
+    p.btn('Create account', go(true));
   });
 }
 
@@ -63,6 +91,7 @@ export function applyNow(i: number) {
   const s = st();
   if (s.applications[i]?.status === 'Pending' || m.approved(s, i)) return;
   openP('Apply to ' + APPS[i], 'The app owner will see your public profile, channel and performance.', (p) => {
+    p.node(<Art n="megaphone3d" />);
     p.row('Channel', s.social + ' · @' + s.handle);
     const pitch = p.input('How will you share this app?', `I’ll share a short demo with my audience on ${s.social}.`, 'area');
     p.btn('Submit application', () => {
@@ -101,7 +130,7 @@ export function makeLink(i: number) {
 export function linkMenu(l: m.AffiliateLink) {
   openP(l.label, l.path, (p) => {
     p.row('Channel', l.channel);
-    p.row('Earnings', cash(l.earned));
+    p.row('Earnings', cash(m.linkTotals(st(), l).earned));
     p.btn('Copy link', () => copy(l.path));
     p.btn('View insights', () => to(`/creator/links/${l.id}`));
     p.btn(l.archived ? 'Restore' : 'Archive', () => {
@@ -126,12 +155,13 @@ export function bank() {
 export function savedApps() {
   const s = st();
   openP('Saved campaigns', '', (p) => {
-    s.saved.forEach((i) => p.btn(`${APPS[i]} · ${!i && !s.live ? 'Paused' : money(i ? m.RATES[i] : s.fee) + ' per sale'}`, () => openApp(i)));
+    s.saved.forEach((i) => p.btn(`${APPS[i]} · ${!i && !s.live ? 'Paused' : money(i ? m.RATES[i] : s.config.fee) + ' per sale'}`, () => openApp(i)));
     if (!s.saved.length) p.note('Bookmark any campaign to find it here.');
   });
 }
 export function storeEdit() {
   openP('Edit storefront', '', (p) => {
+    p.node(<Art n="phone3d" />);
     const handle = p.input('Handle', st().handle);
     const bio = p.input('Bio', st().bio);
     p.btn('Save', () => {
@@ -158,17 +188,30 @@ export function visit(i: number) {
   if (!l) return notify('Link unavailable');
   info('Referral recorded', l.path + ' · Demo destination. This click is credited to Maya.');
 }
-export function transfer() {
-  if (!update((d) => m.cashOut(d))) return notify('Already transferred');
-  to('/creator/receipt');
+let sending = false;
+export async function transfer() {
+  const s = st();
+  const { bal } = m.book(s);
+  if (sending || !bal) return notify(sending ? 'Transfer in progress' : 'Already transferred');
+  sending = true;
+  try {
+    const id = 'transfer-' + (s.transfers.length + 1);
+    await services.payouts.send({ id, amount: bal, method: s.method });
+    if (update((d) => m.cashOut(d, id))) to('/creator/receipt');
+  } catch {
+    notify('Transfer failed. Your balance is unchanged.');
+  } finally {
+    sending = false;
+  }
 }
 export function historyList() {
   const s = st();
   openP('Earnings history', '', (p) => {
     s.events.forEach((e) => p.btn(`${e.type} · ${cash(e.pay)} · ${e.status}`, () => receipt(e)));
-    s.transfers.forEach((v) => p.row('Transfer', cash(v)));
-    p.row('Previous cleared earnings', '$525.00');
-    p.row(s.basePaid ? 'Previous released earnings' : 'Previous pending earnings', '$315.00');
+    s.transfers.forEach((v) => p.row('Transfer', cash(v.amount)));
+    if (!s.opening) return s.events.length || p.note('Your first commission will appear here.');
+    p.row('Previous cleared earnings', cash(s.opening.cleared));
+    p.row(s.opening.released ? 'Previous released earnings' : 'Previous pending earnings', cash(s.opening.pending));
   });
 }
 export function preview(item: MediaItem) {
@@ -191,7 +234,7 @@ export function downloadSample(asset: number) {
 /* ---------- notifications ---------- */
 export function showCha() {
   openP('Ch-ching!', 'Sample notification · Your balance stays the same.', (p) => {
-    p.node(<ChaCard pay={st().fee} />);
+    p.node(<ChaCard pay={st().config.fee} />);
     p.btn('View notifications', () => to('/creator/alerts'), 'lime');
     p.btn('Replay', showCha);
   });
@@ -210,13 +253,16 @@ export function sale() {
   const { pay, cost, fee } = m.saleQuote(s);
   if (cost > m.free(s)) return info('Funding required', 'Top up the campaign before accepting this event.');
   const link = m.activeLink(s, 0)!;
+  // One purchase per dialog: a second tap on Confirm redelivers the same transaction and is ignored.
+  const purchase = services.subscriptions.next();
   openP('Simulate subscriber', `${link.path} · ${s.direct ? 'Direct' : 'Marketplace'} · Demo only`, (p) => {
     p.row('Creator earns', cash(pay));
     p.row('AfiliGo fee', cash(fee));
     p.row('Developer spends', cash(cost));
     p.btn('Confirm test sale', () => {
-      if (!update((d) => m.creditSale(d))) return notify('This campaign is unavailable');
+      if (!update((d) => m.creditSale(d, purchase))) return notify(m.rejectSale(st(), purchase) ?? 'This campaign is unavailable');
       openP('Ch-ching! +' + cash(pay), 'Rocco · Pending commission', (q) => {
+        q.node(<Art n="coin3d" />);
         q.btn('Creator earnings', () => to('/creator/earnings'), 'lime');
         q.btn('Developer ledger', () => to('/developer/payouts'));
         q.btn('Link insights', () => to(`/creator/links/${link.id}`));
@@ -263,14 +309,22 @@ export function settle() {
   if (paid) burst();
 }
 export function fraudTest() {
+  const { window } = st();
+  const cases: [string, m.SaleInput][] = [
+    ['Repeat transaction ID', { txn: st().events[0]?.txn ?? m.SEEN_TXN }],
+    ['Self-referral', { ...services.subscriptions.next(), buyerIsCreator: true }],
+    [`Outside ${window} day window`, { ...services.subscriptions.next(), clickedDaysAgo: window + 1 }],
+  ];
   openP('Attribution checks', 'Choose a test case. These demo rules run locally before crediting an event.', (p) => {
-    ['Repeat transaction ID', 'Self-referral', `Outside ${st().window} day window`].forEach((v) =>
+    cases.forEach(([v, input]) =>
       p.btn(v, () => {
+        const reason = m.rejectSale(st(), input);
+        if (!reason) return;
         update((d) => {
           d.blocked++;
-          d.logs.unshift('Blocked · ' + v);
+          d.logs.unshift('Blocked · ' + reason);
         });
-        info('Referral blocked', v + ' · No reward was credited. The campaign budget is unchanged.');
+        info('Referral blocked', reason + ' · No reward was credited. The campaign budget is unchanged.');
       }));
     p.btn('Valid referral', sale);
   });
@@ -319,9 +373,10 @@ export function saveCap(v: number) {
 }
 export function topUp() {
   openP('Add demo funds', cash(m.free(st())) + ' available', (p) => {
-    const a = p.input('Additional budget', '500', 'number');
+    p.node(<Art n="piggy3d" />);
+    const a = p.input('Additional budget ($)', '500', 'number');
     p.btn('Confirm top-up', () => {
-      if (+a.value > 0) saveCap(+a.value + st().cap);
+      if (+a.value > 0) saveCap(m.cents(a.value) + st().cap);
     }, 'lime');
   });
 }
@@ -336,6 +391,7 @@ export function report() {
 }
 export function invite(i: number) {
   openP('Invite a partner', 'Direct referrals cost 5% of the creator reward. No message leaves this demo.', (p) => {
+    p.node(<Art n="star3d" />);
     const a = p.input('Creator or email', NAMES[i] || '');
     p.btn('Create invitation', () => {
       const name = a.value.trim();
@@ -418,8 +474,8 @@ export function chat(q = '') {
       p.row('Top creator', 'Maya Chen');
       p.btn('View creators', () => to('/developer/creators'), 'lime');
     } else {
-      p.row('Sales', s.sales);
-      p.row('Spent', cash(s.spent));
+      p.row('Sales', m.book(s).sales);
+      p.row('Spent', cash(m.book(s).spent));
       p.row('Available', cash(m.free(s)));
       p.btn('Review budget', () => to('/developer/settings'), 'lime');
       p.btn(s.live ? 'Pause campaign' : 'Resume campaign', toggleLive);

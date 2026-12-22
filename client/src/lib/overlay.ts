@@ -3,10 +3,11 @@ import { create } from 'zustand';
 
 export type Tone = 'lime' | 'black' | '';
 export interface InputRef { value: string }
+export type InputKind = 'text' | 'area' | 'number' | 'email' | 'password';
 export type Item =
   | { t: 'btn'; label: string; run: () => void; tone: Tone; keep?: boolean }
   | { t: 'row'; label: string; value: string }
-  | { t: 'input'; label: string; ref: InputRef; kind: 'text' | 'area' | 'number' }
+  | { t: 'input'; label: string; ref: InputRef; kind: InputKind }
   | { t: 'note'; text: string }
   | { t: 'node'; node: ReactNode };
 export interface Dialog { id: number; title: string; sub: string; items: Item[] }
@@ -30,7 +31,7 @@ class Panel {
   row(label: string, value: string | number) {
     this.items.push({ t: 'row', label, value: String(value) });
   }
-  input(label: string, value = '', kind: 'text' | 'area' | 'number' = 'text'): InputRef {
+  input(label: string, value = '', kind: InputKind = 'text'): InputRef {
     const ref = { value };
     this.items.push({ t: 'input', label, ref, kind });
     return ref;
