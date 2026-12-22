@@ -7,6 +7,7 @@ import { saveAsset, saveText } from './files';
 import * as m from './model';
 import { appHref, creatorEntry, developerEntry, to } from './nav';
 import { burst, notify, openP } from './overlay';
+import type { ImageKey } from '@/ui/images';
 import { services } from './services';
 import { chime } from './sound';
 import { signIn, stopSync, useSync } from './sync';
@@ -24,8 +25,9 @@ function manual(text: string) {
 export function choose(title: string, list: readonly string[], fn: (v: string, i: number) => void) {
   openP(title, '', (p) => list.forEach((v, i) => p.btn(v, () => fn(v, i))));
 }
-export function edit(title: string, value: string, fn: (v: string) => void) {
+export function edit(title: string, value: string, fn: (v: string) => void, art?: ImageKey) {
   openP(title, '', (p) => {
+    if (art) p.node(<Art n={art} />);
     const a = p.input('Edit', value, 'area');
     p.btn('Save', () => fn(a.value.trim() || value), 'lime');
   });
@@ -405,7 +407,7 @@ export function logRequest(title: string, value: string, done: string) {
   edit(title, value, (v) => {
     update((d) => d.crm.push(v));
     notify(done);
-  });
+  }, 'plane3d');
 }
 export function acceptRecommendation() {
   const { setup } = st();

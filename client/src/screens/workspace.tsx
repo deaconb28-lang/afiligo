@@ -484,8 +484,8 @@ export function Insights() {
             <Pair t="Developer first sale"><Badge>50%</Badge></Pair>
             <Pair t="Repeat funding"><Badge>50%</Badge></Pair>
             <Sub>Sample targets for pilot planning.</Sub>
-            <H2>Next action</H2>
-            <Sub>{free(s) < 100 ? 'Review campaign funding.' : 'Compare your top creators before increasing spending.'}</Sub>
+            <Row><Pic n="growth3d" size={52} plain /><H2>Next action</H2></Row>
+            <Sub>{free(s) < 10000 ? 'Review campaign funding.' : 'Compare your top creators before increasing spending.'}</Sub>
             <Cta onPress={() => to('/developer/creators/find')}>Review recommendations</Cta>
           </Edge>
         } />

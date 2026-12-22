@@ -113,7 +113,7 @@ export function CashOut() {
 export function Receipt() {
   const s = useStore();
   const { method } = s;
-  const amount = book(s).paid || 52500;
+  const amount = book(s).paid || (s.opening ? 52500 : 0);
   return (
     <Phone head="none" padTop={80} celebrate>
       <HeroArt n="plane" max={261} fixed style={{ marginBottom: 15 }} />
