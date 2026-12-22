@@ -341,6 +341,25 @@ def motion(browser):
     a.done()
 
 
+def earn_guide(browser):
+    """How to earn opens from every place it is offered, shows the zero-sales case and changes nothing."""
+    a = App(browser, 390, 844)
+    a.open('/demo')
+    a.click('Creator', 'Sign in')
+    a.at('/creator/discover')
+    for path in ('connected', 'app/rocco', 'app/rocco/caption', 'links/form/ready'):
+        a.open('/creator/' + path)
+        a.click('How to earn')
+        for text in ('0 sales  ·  $0', '10 sales tie', 'I earn a commission'):
+            expect(a.t.get_by_text(text).last).to_be_visible()
+        font = a.t.get_by_role('heading', name='How to earn').evaluate('e => getComputedStyle(e).fontFamily')
+        assert 'Tight' in font, font
+        a.click('Got it')
+        expect(a.t.get_by_text('10 sales tie')).to_have_count(0)
+        a.at('/creator/' + path)
+    a.done()
+
+
 JOBS = {
     'two-sided flow': two_sided,
     'landing 1440': lambda b: landing(b, 1440),
@@ -352,6 +371,7 @@ JOBS = {
     'fragments': fragments,
     'account sync': sync,
     'motion': motion,
+    'earn guide': earn_guide,
 }
 
 

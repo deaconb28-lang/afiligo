@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text as Plain, View, type TextProps } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { copy } from '@/lib/actions';
 import { Chip } from '@/ui/kit';
-import { C } from '@/ui/theme';
+import { C, face } from '@/ui/theme';
 
 const editor = { name: 'CutAI', code: '' };
 const steps = [
@@ -13,13 +14,16 @@ const steps = [
   ['Track sales in Earnings', 'Qualifying sales appear as pending. After the hold, you can cash out available earnings. Refunds can reverse commissions.'],
 ];
 
+const Text = (p: TextProps) => <Plain maxFontSizeMultiplier={1.3} {...p} />;
+
 export function EarnGuide() {
+  const quiet = useReducedMotion();
   const [open, show] = useState(false);
   const close = () => show(false);
   return (
     <>
       <Chip onPress={() => show(true)}>How to earn</Chip>
-      <Modal visible={open} animationType="slide" transparent onRequestClose={close}>
+      <Modal visible={open} animationType={quiet ? 'none' : 'slide'} transparent onRequestClose={close}>
         <View style={css.shade}>
           <View style={css.panel}>
             <ScrollView contentContainerStyle={{ padding: 22, gap: 18 }}>
@@ -60,12 +64,12 @@ export function EarnGuide() {
 const css = StyleSheet.create({
   shade: {flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#10111388'},
   panel: {width: '94%', maxWidth: 450, maxHeight: '86%', backgroundColor: 'white', borderRadius: 24, overflow: 'hidden'},
-  heading: {fontSize: 30, fontWeight: '800', letterSpacing: -1, color: C.ink},
-  title: {fontSize: 17, fontWeight: '700', color: C.ink},
-  body: {fontSize: 15, lineHeight: 22, color: C.dim},
-  perk: {padding: 12, backgroundColor: C.soft, borderRadius: 12, fontWeight: '600', color: C.ink},
+  heading: {fontSize: 30, ...face('Tight', 800), letterSpacing: -1, color: C.ink},
+  title: {fontSize: 17, ...face('Tight', 700), color: C.ink},
+  body: {...face('Inter', 400), fontSize: 15, lineHeight: 22, color: C.dim},
+  perk: {padding: 12, backgroundColor: C.soft, borderRadius: 12, ...face('Inter', 600), color: C.ink},
   chart: {backgroundColor: C.ink, borderRadius: 18, padding: 18, gap: 12},
-  white: {fontSize: 14, color: 'white', lineHeight: 20},
+  white: {...face('Inter', 400), fontSize: 14, color: 'white', lineHeight: 20},
   track: {backgroundColor: '#333439', borderRadius: 5},
   done: {backgroundColor: C.green, borderRadius: 14, padding: 15, margin: 16, alignItems: 'center'},
 });

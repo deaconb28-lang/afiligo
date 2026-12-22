@@ -94,6 +94,7 @@ The last column lists the end-to-end scenarios that also use the screen's contro
 | Sale receipt, refund, settlement, reset | dialogs in `src/lib/actions.tsx` | `two-sided flow`, `tests/model.test.ts` |
 | Notification preview never changes a balance; mute persists | `/creator/alerts` | `two-sided flow` |
 | Splash, transitions, confetti, reduced motion | `src/ui` | `motion` |
+| How to earn guide | `src/ui/earn-guide.tsx`, opened from connected, campaign details, link ready and captions | `earn guide` |
 | Expired attribution, self-referral, repeat transactions, low budget, disputes | `src/lib/model.ts` | `tests/model.test.ts` |
 
 ## Differences from the prototype
