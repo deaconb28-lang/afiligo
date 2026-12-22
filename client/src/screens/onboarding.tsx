@@ -1,6 +1,6 @@
 import { EarnGuide } from '@/ui/earn-guide';
 import Svg, { Path } from 'react-native-svg';
-import { View, type ViewStyle } from 'react-native';
+import { Linking, View, type ViewStyle } from 'react-native';
 
 import { confirmP, showCha } from '@/lib/actions';
 import { CHANNELS, INTERESTS } from '@/lib/model';
@@ -33,6 +33,7 @@ export function HeroArt({ n, max, min = 180, fixed, style }: { n: ImageKey; max:
 }
 
 export function RolePicker() {
+  const pilot = process.env.EXPO_PUBLIC_PILOT_URL;
   const roles = [
     ['Creator', 'Earn commission by sharing apps you love.', 'user-round', creatorEntry],
     ['Developer', 'Grow your app with approved affiliates.', 'layers', developerEntry],
@@ -55,6 +56,7 @@ export function RolePicker() {
           </Press>
         </Arrive>
       ))}
+      {pilot && <Chip onPress={() => Linking.openURL(pilot)}>Rocco pilot sign in</Chip>}
       <Flex />
       <Sub center>You can switch roles anytime.</Sub>
     </Phone>

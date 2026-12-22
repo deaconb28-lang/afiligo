@@ -1,3 +1,4 @@
+import { CreatorKit } from '@/ui/creator-kit';
 import { EarnGuide } from '@/ui/earn-guide';
 import { Redirect, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
@@ -33,6 +34,7 @@ export function LinkReady() {
       </Press>
       <Cta tone="black" onPress={() => copy(l.path)}>Copy link</Cta>
       <Sub>Use this link everywhere you post. Tell viewers where to tap.</Sub>
+      <CreatorKit i={APPS.indexOf(l.name as (typeof APPS)[number])} />
       <EarnGuide />
       <H2>Share link</H2>
       <Between>

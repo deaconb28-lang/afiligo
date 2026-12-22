@@ -184,3 +184,14 @@ test('discover ranks and filters', () => {
 test('assistant prompts become drafts', () => {
   expect(m.draftFromPrompt('Launch with a $1,200 cap and $20 reward')).toMatchObject({ cap: 120000, fee: 2000 });
 });
+
+test('an explicit post wins over recency and ambiguous sales are rejected', () => {
+  const s = approvedState();
+  const older = m.activeLink(s, 0)!;
+  m.createLink(s, 0);
+  expect(sell(s)).toBeNull();
+  expect(sell(s, { linkId: older.id })?.path).toBe(older.path);
+  expect(m.linkTotals(s, older).sales).toBe(1);
+  older.archived = true;
+  expect(sell(s, { linkId: older.id })).toBeNull();
+});

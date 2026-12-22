@@ -1,3 +1,4 @@
+import { CreatorKit } from '@/ui/creator-kit';
 import { EarnGuide } from '@/ui/earn-guide';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, useLocalSearchParams, type Href } from 'expo-router';
@@ -119,6 +120,7 @@ export function CampaignDetails() {
       {a ? (
         <Note><Ic n={yes ? 'badge-check' : 'clock-3'} /><Line title={a.status === 'Pending' ? 'Application pending' : a.status} sub={a.reason || 'The app owner will review your profile.'} /></Note>
       ) : <Sub>Apply with your profile. The app owner must approve you before you can create links.</Sub>}
+      <CreatorKit i={i} />
       <EarnGuide />
       <Flex />
       {yes ? <Cta onPress={() => enroll(i)}>Get my link</Cta>
@@ -281,11 +283,12 @@ export function AssetPreview() {
 
 export function CaptionStudio() {
   const s = useStore();
-  const name = APPS[useApp()];
+  const i = useApp(); const name = APPS[i];
   const [version, setVersion] = useState(0);
   return (
     <Phone>
       <H1>Caption studio</H1>
+      <CreatorKit i={i} />
       <EarnGuide />
       <Select label="Format" value={s.format} options={['Instagram Reel', 'TikTok', 'YouTube Short']} onChange={(format) => patch({ format })} />
       <Select label="Angle" value={s.angle} options={['Family money habits', 'First impressions', 'Quick demo']} onChange={(angle) => patch({ angle })} />

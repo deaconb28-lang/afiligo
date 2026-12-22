@@ -245,7 +245,8 @@ export function showCha() {
 }
 
 /* ---------- ledger ---------- */
-export function sale() {
+export function sale() { simulatePost(); }
+function simulatePost(linkId?: string) {
   const s = st();
   if (!m.approved(s, 0) || !m.activeLink(s, 0) || !s.connected) {
     return openP('Rocco link required', 'Apply to Rocco, get approved and create your affiliate link to simulate a sale.', (p) =>
@@ -254,9 +255,12 @@ export function sale() {
   if (!eligible()) return;
   const { pay, cost, fee } = m.saleQuote(s);
   if (cost > m.free(s)) return info('Funding required', 'Top up the campaign before accepting this event.');
-  const link = m.activeLink(s, 0)!;
+  const links = s.links.filter(l => l.name === m.APPS[0] && !l.archived);
+  if (!linkId && links.length > 1) return choose('Which post converted?', links.map(l => l.label+' · '+l.path), (_, n) => simulatePost(links[n].id));
+  const link = linkId ? links.find(l => l.id === linkId) : links[0];
+  if (!link) return notify('Link unavailable');
   // One purchase per dialog: a second tap on Confirm redelivers the same transaction and is ignored.
-  const purchase = services.subscriptions.next();
+  const purchase = { ...services.subscriptions.next(), linkId: link.id };
   openP('Simulate subscriber', `${link.path} · ${s.direct ? 'Direct' : 'Marketplace'} · Demo only`, (p) => {
     p.row('Creator earns', cash(pay));
     p.row('AfiliGo fee', cash(fee));

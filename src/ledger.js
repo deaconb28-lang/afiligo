@@ -42,14 +42,16 @@ function sale() {
     eventForm(0)
 }
 
-function eventForm(i) {
+function eventForm(i, path) {
     if (!approved(0)||!activeLink(0)||!s.connected) {
         openP('Rocco link required','Apply to Rocco, get approved and create your affiliate link to simulate a sale.')
         btn('View Rocco',()=>openApp(0),'lime');return
     }
     if (!eligible()) return;
     if (!available(i)) return eventsDemo();
-    let l = s.links.find(x => x.name == 'Rocco' && !x.archived);
+    const links=s.links.filter(x=>x.name==='Rocco' && !x.archived)
+    if (!path && links.length>1) return choose('Which post converted?',links.map(l=>l.label+' · '+l.path),(_,n)=>eventForm(i,links[n].path))
+    const l=path?links.find(x=>x.path===path):links[0]
     if (!l) return info('Create a link', 'An active Rocco link is required.')
     let pay=amount(0),cost=unit(pay)
     if (round(cost) > free()) return info('Funding required', 'Top up the campaign before accepting this event.')

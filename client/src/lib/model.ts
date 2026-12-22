@@ -427,23 +427,29 @@ export function saleQuote(s: State) {
 }
 
 /** A purchase reported by the subscription tracker. */
-export interface SaleInput { txn: string; clickedDaysAgo?: number; buyerIsCreator?: boolean }
+export interface SaleInput { txn: string; linkId?: string; clickedDaysAgo?: number; buyerIsCreator?: boolean }
 /** Transactions behind the sample history, already credited. */
 export const SEEN_TXN = 'demo-txn-seed';
+
+function attributedLink(s: State, sale: SaleInput) {
+  const links = s.links.filter(l => l.name === APPS[0] && !l.archived);
+  if (!approved(s, 0)) return undefined;
+  return sale.linkId === undefined ? (links.length === 1 ? links[0] : undefined) : links.find(l => l.id === sale.linkId);
+}
 
 /** Why a sale earns nothing, or null when it is eligible. */
 export function rejectSale(s: State, sale: SaleInput): string | null {
   if (sale.txn === SEEN_TXN || s.events.some((e) => e.txn === sale.txn)) return 'Repeat transaction ID';
   if (sale.buyerIsCreator) return 'Self-referral';
   if ((sale.clickedDaysAgo ?? 0) > s.window) return `Outside ${s.window} day window`;
-  if (!activeLink(s, 0) || !s.connected) return 'Approved link required';
+  if (!attributedLink(s, sale) || !s.connected) return 'Approved link required';
   return unavailable(s) ?? (saleQuote(s).cost > free(s) ? 'Funding required' : null);
 }
 
 /** Credits one Rocco subscriber to the creator and commits the developer's spend. */
 export function creditSale(s: State, sale: SaleInput): LedgerEvent | null {
   if (rejectSale(s, sale)) return null;
-  const link = activeLink(s, 0)!;
+  const link = attributedLink(s, sale)!;
   const { pay, cost } = saleQuote(s);
   const e: LedgerEvent = {
     id: s.events.length + 1, txn: sale.txn, type: 'Annual subscriber', pay, cost, source: s.direct ? 'Direct' : 'Marketplace',
