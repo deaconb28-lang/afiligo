@@ -1980,6 +1980,14 @@ header .homeLogo:hover {background:#333}
 }
 #board[data-page="5"] .screen{gap:10px!important}
 #board[data-page="5"] .heroart{max-height:310px!important;object-fit:contain}
+
+dialog .editorSoon {background:#efffd2;color:#192300;padding:10px;border-radius:12px;font-weight:650}
+.upside {background:#101113;color:white;padding:20px;border-radius:22px;margin-bottom:16px;font:14px/1.45 Inter,sans-serif}
+.upside small,.upside b {color:#c1fb47;font-weight:750}
+.upside small {letter-spacing:1.5px}
+.upside h3 {margin:7px 0;font:800 26px/1 Tight,sans-serif;letter-spacing:-.7px}
+.upside svg {display:block;width:100%;margin:10px 0}
+.upside p {color:#c9cbd2;margin:6px 0 0;font-size:13px}
 </style>
 <style>[hidden]{display:none!important}</style>
 <body><div id="homepage"><nav class=wrap>
@@ -2729,7 +2737,7 @@ function mobile(p) {
                 go(5)
             })) + B('Choose another profile', 3, 'center')
         case 5:
-            return artwork('pass') + ttl('Profile connected') + note(pic('face', 110) + line('Maya Chen', s.social + ' · @mayachen') + ic('badge-check', 39)) + mid(sub('Apply to apps to unlock your links.')) + flex + C('Explore campaigns', 6) + B(ic('bell')+' Show notifications',showCha,'chip')
+            return artwork('pass') + ttl('Profile connected') + note(pic('face', 110) + line('Maya Chen', s.social + ' · @mayachen') + ic('badge-check', 39)) + mid(sub('Get approved, post a demo and share your link. Earn on qualifying sales.')) + earnButton() + flex + C('Explore campaigns', 6) + B(ic('bell')+' Show notifications',showCha,'chip')
         case 8:
             return ttl('Create link') + (app ? '' : pic('banner', 0, 'cover')) + r(icon + line(name, offer(app))) + select('Channel', channels, s.channel, 's.channel=this.value') + inp('Link name', s.label, 's.label=this.value') + select('Destination', ['App Store', 'Landing page'], s.dest, 's.dest=this.value') + '<b>Link preview</b>' + note(ic('link') + '<b>' + path() + '</b>') + flex + C('Create link', () => {
                 if (!profileCheck() || !approved(app)) return;
@@ -2752,7 +2760,7 @@ function mobile(p) {
                 go(9)
             })
         case 9:
-            return artwork('link') + hero('Your link<br>is ready') + B(ic('link') + esc(url) + flex + ic('copy'), () => copy(url), 'row note light') + C('Copy link', () => copy(url), 'black') + h('Share link') + sp([0, 1, 2, 3, 4].map(i => B(i === 4 ? ic('ellipsis') : soc(i, 64), () => share(url, i), 'ico', channels[i] || 'Share')).join('')) + soft(line('Disclosure', 'I earn a commission if you subscribe through my link.') + ib('copy', () => copy(disclosure), 'Copy disclosure')) + flex + C('View my links', 13)
+            return artwork('link') + hero('Your link<br>is ready') + B(ic('link') + esc(url) + flex + ic('copy'), () => copy(url), 'row note light') + C('Copy link', () => copy(url), 'black') + sub('Use this link everywhere you post. Tell viewers where to tap.') + earnButton() + h('Share link') + sp([0, 1, 2, 3, 4].map(i => B(i === 4 ? ic('ellipsis') : soc(i, 64), () => share(url, i), 'ico', channels[i] || 'Share')).join('')) + soft(line('Disclosure', 'I earn a commission if you subscribe through my link.') + ib('copy', () => copy(disclosure), 'Copy disclosure')) + flex + C('View my links', 13)
         case 10:
             return sp(h('Brand assets') + chip('Campaign', 7, true)) + r(icon + line(name, 'Creator tools')) + chips(['Videos', 'Images', 'Scripts'], kind, i => kind = i) + '<div class="grid grow" style="overflow:auto;grid-auto-rows:149px">' + media.filter(m => m.type.startsWith(kind ? 'image' : 'video') && kind !== 2).map(m => B(esc(m.name), () => preview(m), 'light center')).join('') + deck.map((t, i) => kind == 0 ? video(i) : kind == 1 ? B(pic(i == 5 ? 'banner' : 'photo' + i, 0, 'cover'), () => download('creative.webp', dataBlob(art[i == 5 ? 'banner' : 'photo' + i])), 'video', 'Download image ' + i) : B(t + ' ↗', () => {
                 active = i;
@@ -2761,7 +2769,7 @@ function mobile(p) {
         case 11:
             return ttl('Asset preview') + '<div class="grow col">' + B(pic(active == 1 ? 'product' : 'photo' + active % 5, 0, '') + (active == 1 ? '' : '<span class=play>' + ic('play') + '</span>'), () => playDemo(false), 'video grow', 'Play preview') + h(deck[active]) + sub('1080 × 1920 · ' + [21, 24, 15, 18, 27, 20][active] + ' sec') + '</div>' + sp(B('Caption studio', 12) + ib('pencil', 12, 'Write caption')) + C(ic('download') + 'Download video', () => playDemo(true))
         case 12:
-            return ttl('Caption studio') + select('Format', ['Instagram Reel', 'TikTok', 'YouTube Short'], s.format, 's.format=this.value') + select('Angle', ['Family money habits', 'First impressions', 'Quick demo'], s.angle, 's.angle=this.value') + sub('Draft') + '<div class="edge stack grow">' + note(disclosure) + '<textarea aria-label="Caption" style="border:0;font-weight:700;flex:1;resize:none" oninput="s.caption=this.value;save()">' + esc(s.caption) + '</textarea></div>' + C(ic('refresh-cw') + 'Regenerate', () => {
+            return ttl('Caption studio') + earnButton() + select('Format', ['Instagram Reel', 'TikTok', 'YouTube Short'], s.format, 's.format=this.value') + select('Angle', ['Family money habits', 'First impressions', 'Quick demo'], s.angle, 's.angle=this.value') + sub('Draft') + '<div class="edge stack grow">' + note(disclosure) + '<textarea aria-label="Caption" style="border:0;font-weight:700;flex:1;resize:none" oninput="s.caption=this.value;save()">' + esc(s.caption) + '</textarea></div>' + C(ic('refresh-cw') + 'Regenerate', () => {
                 s.caption = s.caption.startsWith('Here') ? 'Try ' + name + ' with me. What would you try first?' : 'Here’s a quick look at ' + name + '. ' + s.angle + ' in under a minute.';
                 render()
             }, '') + C(ic('copy') + 'Copy caption', () => copy(disclosure + '\n' + s.caption))
@@ -3696,7 +3704,7 @@ function details(i){
     sub(i?desc[i]:esc(audience()))+boxy(h(offer(i))+sub((i?30:s.window)+' day attribution · '+(i?30:s.days)+' day hold'))+
     sp(stat(v.fresh?'New':cash(v.epc),'Per click')+stat(v.fresh?'—':v.win+'%','Earned')+stat(i?'Open':money(free()),'Available'))+
     (a?note(ic(approved(i)?'badge-check':'clock-3')+line(a.status==='Pending'?'Application pending':a.status,esc(a.reason||'The app owner will review your profile.'))):sub('Apply with your profile. The app owner must approve you before you can create links.'))+
-    flex+(approved(i)?C('Get my link',enroll):pending?C('View application',33,'outline'):C(a?'Apply again':'Apply to promote',applyNow))+
+    earnButton()+flex+(approved(i)?C('Get my link',enroll):pending?C('View application',33,'outline'):C(a?'Apply again':'Apply to promote',applyNow))+
     (approved(i)?C('Brand assets',10,'outline'):'')
 }
 function applyNow(){
@@ -3792,6 +3800,30 @@ function fundingPage(){
 
 
 
+
+;
+// An editor invite is a creator tool, never the link shared with viewers.
+const editorInvite = { name: 'CutAI', code: '' }
+
+function earnGuide() {
+    openP('How to earn', 'Earn a commission when someone buys through your link. Views and clicks alone don’t pay.')
+    const step = (title, detail) => {
+        el('strong', d, title)
+        el('p', d, detail)
+    }
+    step('1  •  Pick an app you actually use', 'Check the payout and which purchases count. Apply to promote. Once the developer approves you, tap Get my link.')
+    step('2  •  Film a quick demo', 'Show a problem, record one feature that solves it, then show the result. Edit in your favorite app.')
+    if (editorInvite.code) {
+        el('p', d, editorInvite.name+' editor referral code · '+editorInvite.code)
+        btn('Copy editor code', () => copy(editorInvite.code))
+    } else el('p', d, editorInvite.name+' editor referral code · Coming soon', 'editorSoon')
+    step('3  •  Use your link everywhere you post', 'Add your AfiliGo link to the description, a Story sticker or your bio. Tell viewers where to tap. Say “I earn a commission if you subscribe through my link.”')
+    step('4  •  Track sales in Earnings', 'Qualifying sales appear as pending. After the hold, you can cash out available earnings. Refunds can reverse commissions.')
+    const chart = el('div',d,null,'upside')
+    chart.innerHTML = '<small>ONE POST  /  EXAMPLE</small><h3>One fee or every sale?</h3><div>$15 per qualifying sale vs. a $150 flat UGC fee</div><svg viewBox="0 0 320 153" role="img" aria-label="At 0 sales you earn zero. At 10 sales both pay $150. At 20 sales affiliate earnings reach $300."><path d="M12 120H304M12 18H304" stroke="#393a40"/><path d="M12 69H304" stroke="#fff" stroke-dasharray="5 5"/><path d="M12 120L304 18" stroke="#c1fb47" stroke-width="4"/><g fill="#c1fb47"><circle cx="12" cy="120" r="5"/><circle cx="158" cy="69" r="6"/><circle cx="304" cy="18" r="5"/></g><g fill="white" font-size="13" font-weight="650"><text x="12" y="59">UGC $150</text><text x="302" y="44" fill="#c1fb47" text-anchor="end">$300</text><text x="12" y="142">0 sales</text><text x="158" y="142" text-anchor="middle">10</text><text x="304" y="142" text-anchor="end">20 sales</text></g></svg><b>10 sales tie. From 11, you earn more.</b><p>With fewer sales, the flat fee wins. No sales means $0 in commission. Rates and eligibility vary by campaign.</p>'
+    btn('Got it', () => {}, 'lime')
+}
+const earnButton = () => B('How to earn', earnGuide, 'chip')
 
 ;
 // The homepage and prototype share a document so a single file also works offline.

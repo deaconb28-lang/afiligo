@@ -113,3 +113,9 @@ Implement this path before filling out secondary screens. Include a reproducible
 - Compare screenshots of onboarding, Discover, application review, dashboards, earnings and transfer receipt with the reference. Document meaningful differences and missing integrations.
 - Update the README with exact install, start, iOS, Android, web, test and reset commands. Include the parity checklist and a short guide to the first-sale demo.
 - Leave the existing web prototype intact. Summarize changed files, test results, limitations and the next concrete production step. Keep production deployment, live integrations and money movement separate from this migration.
+
+## Creator education and reserve artwork
+
+Keep How to earn accessible from profile connection, campaign details, the ready link and Caption studio. Explain app approval, recording a product demo, link placement and commission disclosure, holds and reversals. The graphic compares a hypothetical $150 flat UGC deal with $15 per qualifying sale. Always include the zero-sales outcome. Editor invites are separate from audience links. Keep the code empty in src/earn.js and client/src/ui/earn-guide.tsx until the partner supplies one.
+
+Browse [64 optional assets](assets/reserve/README.md) and [the next pilot](docs/PILOT.md). The retired A mark is archival only.
