@@ -63,6 +63,10 @@ function resize() {
 
 function render() {
     hydrate();
+    if(last) $("splash")?.remove();
+    if ([8,9].includes(page) && (!approved(app) || !s.connected)) page = 7;
+    if (page===9 && s.links[index]?.name!==apps[app]) page=8;
+    if (page===15) s.unread=0;
     save();
     d.close();
     actions = [];
@@ -70,7 +74,7 @@ function render() {
     $('tabs').replaceChildren();
     ['Creator', 'Developer', 'AI'].forEach((t, i) => {
         let a = el('button', $('tabs'), t, (isMob(page) ? 0 : page <= 28 || page > 40 ? 1 : 2) == i ? 'on' : '');
-        a.onclick = () => go([s.connected ? 6 : 1, 25, 29][i])
+        a.onclick = () => go([s.connected ? 6 : 1, pendingApps().length ? 42 : 25, 29][i])
     })
     b.dataset.page = page;
     b.className = isMob(page) ? 'mob' : '';
@@ -79,7 +83,7 @@ function render() {
     if (page === 27) b.querySelectorAll('tbody tr')[person]?.classList.add('active');
     if (page === 24) drop();
     if (page === 23) recalc();
-    if (page === 34) paint();
+
     if (last !== page) {
         let n = page;
         spring(b, [{

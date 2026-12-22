@@ -1,10 +1,9 @@
 function phone(p) {
-    let nav = [6, 10, 13, 14, 17, 18, 33, 34, 35, 36, 37, 38, 40].includes(p),
-        sel = p === 10 ? 6 : p === 14 ? 13 : p
-    let top = [1, 3, 5, 6, 10, 13, 14, 18].includes(p) ? brand : p === 17 || p === 20 || p === 9 ? '' : ib('arrow-left', back, 'Back')
+    let nav = [6,10,13,14,15,17,18,33].includes(p)
+    let top = nav || p===32 || p===3 || p===5 ? brand : p===20 || p===9 ? '' : ib('arrow-left',back,'Back')
     if ([2, 4].includes(p)) top += '<div class="row steps"><i class=done></i><i class="' + (p == 4 ? 'done' : '') + '"></i><i></i></div>' + B('', back, 'ico', 'Go back')
     if (p === 8) top = r(top + brand)
-    if (nav && p != 17) top += r(ib('globe', 35, 'Storefront') + ib('bell', 15, 'Notifications'))
+    if(nav) top+=p===18 ? ib('settings',35,'Settings') : B(pic('face',43,'circle'),18,'ico','My profile')
     if ([7, 11, 16].includes(p)) {
         let saved = p == 7 ? s.saved.includes(app) : s['saved' + p];
         top += B(ic('bookmark'), () => {
@@ -20,6 +19,8 @@ function phone(p) {
 const soft = t => '<div class="note soft">' + t + '</div>'
 
 function mobile(p) {
+    if(p===18) return storefront(false);
+    if(p===15) return notifications();
     if ([6, 7, 17].includes(p) || p > 31) return maker(p);
     let l = s.links[index] || s.links[0],
         name = apps[app],
@@ -62,10 +63,10 @@ function mobile(p) {
                 go(5)
             })) + B('Choose another profile', 3, 'center')
         case 5:
-            return artwork('pass') + ttl('Profile connected') + note(pic('face', 110) + line('Maya Chen', s.social + ' · @mayachen') + ic('badge-check', 39)) + mid(sub('You can now create affiliate links.')) + flex + C('Explore campaigns', 32)
+            return artwork('pass') + ttl('Profile connected') + note(pic('face', 110) + line('Maya Chen', s.social + ' · @mayachen') + ic('badge-check', 39)) + mid(sub('Apply to apps to unlock your links.')) + flex + C('Explore campaigns', 6) + B(ic('bell')+' Show notifications',showCha,'chip')
         case 8:
             return ttl('Create link') + (app ? '' : pic('banner', 0, 'cover')) + r(icon + line(name, offer(app))) + select('Channel', channels, s.channel, 's.channel=this.value') + inp('Link name', s.label, 's.label=this.value') + select('Destination', ['App Store', 'Landing page'], s.dest, 's.dest=this.value') + '<b>Link preview</b>' + note(ic('link') + '<b>' + path() + '</b>') + flex + C('Create link', () => {
-                if (!profileCheck()) return;
+                if (!profileCheck() || !approved(app)) return;
                 if (s.access == 'Invite only' && !app && !s.direct) return notify('Invitation required');
                 if (!s.label.trim()) return notify('Name your link');
                 if (!app && s.muted[0] == 'Restricted') return notify('Access restricted');
@@ -87,7 +88,7 @@ function mobile(p) {
         case 9:
             return artwork('link') + hero('Your link<br>is ready') + B(ic('link') + esc(url) + flex + ic('copy'), () => copy(url), 'row note light') + C('Copy link', () => copy(url), 'black') + h('Share link') + sp([0, 1, 2, 3, 4].map(i => B(i === 4 ? ic('ellipsis') : soc(i, 64), () => share(url, i), 'ico', channels[i] || 'Share')).join('')) + soft(line('Disclosure', 'I earn a commission if you subscribe through my link.') + ib('copy', () => copy(disclosure), 'Copy disclosure')) + flex + C('View my links', 13)
         case 10:
-            return sp(h('Creative library') + chip('Create', 34, true)) + r(icon + line(name, 'Creator tools')) + chips(['Videos', 'Images', 'Scripts'], kind, i => kind = i) + '<div class="grid grow" style="overflow:auto;grid-auto-rows:149px">' + media.filter(m => m.type.startsWith(kind ? 'image' : 'video') && kind !== 2).map(m => B(esc(m.name), () => preview(m), 'light center')).join('') + deck.map((t, i) => kind == 0 ? video(i) : kind == 1 ? B(pic(i == 5 ? 'banner' : 'photo' + i, 0, 'cover'), () => download('creative.webp', dataBlob(art[i == 5 ? 'banner' : 'photo' + i])), 'video', 'Download image ' + i) : B(t + ' ↗', () => {
+            return sp(h('Brand assets') + chip('Campaign', 7, true)) + r(icon + line(name, 'Creator tools')) + chips(['Videos', 'Images', 'Scripts'], kind, i => kind = i) + '<div class="grid grow" style="overflow:auto;grid-auto-rows:149px">' + media.filter(m => m.type.startsWith(kind ? 'image' : 'video') && kind !== 2).map(m => B(esc(m.name), () => preview(m), 'light center')).join('') + deck.map((t, i) => kind == 0 ? video(i) : kind == 1 ? B(pic(i == 5 ? 'banner' : 'photo' + i, 0, 'cover'), () => download('creative.webp', dataBlob(art[i == 5 ? 'banner' : 'photo' + i])), 'video', 'Download image ' + i) : B(t + ' ↗', () => {
                 active = i;
                 go(12)
             }, 'note light')).join('') + '</div>'
@@ -105,18 +106,11 @@ function mobile(p) {
             }, 'row grow') + ib('copy', () => copy(x.path), 'Copy ' + x.name) + '</div>' : '').join('') + (!s.links.some(x => !!x.archived === !!arch) ? sub('No links here yet.') : '') + '</div>'
         case 14:
             return ttl('Link insights') + r(pic(l.name, 96) + line(l.name, esc(l.label) + '<br>' + l.channel + ' · 30 days') + ib('ellipsis', () => linkMenu(l), 'Link options')) + '<div class=greenbox>' + wave + '<b>Total earned</b>' + big(money(l.earned)) + '</div><div class=bars>' + [22, 43, 56, 74, 100].map(n => '<i style="height:' + (l.earned ? n : 1) + '%"></i>').join('') + '</div>' + sp('<small>Nov 4</small><small>Nov 11</small><small>Nov 18</small><small>Nov 25</small><small>Dec 2</small>') + '<div>' + ['Clicks', 'Sales', 'Conversion rate'].map((v, i) => menu(['arrow-up-right', 'wallet', 'chart-no-axes-column'][i], v, () => linkMenu(l), '', '<b>' + [l.clicks, l.sales, (l.clicks ? 100 * l.sales / l.clicks : 0).toFixed(1) + '%'][i] + '</b>', 'sep')).join('') + '</div>'
-        case 15:
-            return ttl('Notifications') + s.alerts.slice(0, 3).map(v => menu('bell', esc(v), 38, '', arrow, 'sep')).join('') + h('Today') + menu(pic('Rocco', 62), s.updates[0] || 'Rocco +$15 pending', 16, 'Annual subscription · Dec 3', arrow, 'soft note') + menu(pic('Form', 62), '$20 cleared from Form', 17, 'Your sale is now available', arrow, 'sep') + h('Yesterday') + menu(pic('Recall', 62), 'New creative available', 10, 'Rocco money lesson – reel', arrow, 'sep') + menu('link', 'Link milestone: 800 clicks', 14, 'Your Rocco link hit 800 clicks!', arrow, 'sep') + menu('landmark', 'Payout delivered', 20, '$315.00 sent to your bank')
         case 16:
             return ttl('Sale details') + pic('banner', 0, 'cover') + sp(line('Rocco', 'Annual subscription') + '<div>' + h('+' + cash(s.fee)) + badge('Pending', 'pending') + '</div>') + '<div class=trail>' + ['Link clicked', 'Annual plan purchased', 'Available'].map((v, i) => r('<span class="ico ' + (i == 2 ? 'light' : 'on') + '">' + ic(i == 2 ? 'clock-3' : 'check') + '</span>' + line(v, ['Dec 1', 'Dec 3', s.days == 30 ? 'Jan 2' : s.days + ' day hold'][i]))).join('') + '</div>' + menu('link', 'Source', 14, '', 'Instagram ' + arrow) + flex + C('Report a problem', () => edit('Report an issue', '', v => {
                 s.crm.push(v);
                 notify('Saved locally')
             }))
-        case 18:
-            return ttl('Profile') + sp(chip('My reputation', 37) + chip('My storefront', 35)) + '<div class="greenbox row">' + pic('face', 100) + line('Maya Chen', '@mayachen<br>' + badge(s.connected ? 'Profile connected' : 'Connect profile')) + pic('Rocco', 69) + '</div><div>' + ['Connected channels', 'Saved apps', 'Payout method', 'Identity & tax', 'Notifications', 'Help center', 'Sign out'].map((v, i) => menu(['link', 'bookmark', 'credit-card', 'file-text', 'bell', 'circle-help', 'log-out'][i], v, [3, () => catalog(-1), bank, () => info('Identity & tax', 'Demo profile · Maya Chen. No sensitive data is collected.'), 15, () => info('Help', 'Connect a profile, create a link and use + Sale to test a subscription.'), () => {
-                s.connected = false;
-                go(1)
-            }][i])).join('') + '</div>'
         case 19:
             return ttl('Cash out') + '<div class="greenbox row">' + wave + pic('Rocco', 76) + '<div>Available' + big(cash(s.bal)) + '</div></div>' + menu('landmark', s.method, bank, 'Transfer to', arrow, 'note light') + menu('clock-3', 'Standard', () => info('Transfer speed', '2–3 business days · Free'), '2–3 business days', arrow, 'note light') + sp('Fee<b>$0.00</b>') + soft('You’ll receive' + flex + '<b>' + cash(s.bal) + '</b>') + flex + C('Confirm transfer', () => {
                 if (!s.bal) return notify('Already transferred');

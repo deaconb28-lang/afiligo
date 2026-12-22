@@ -1791,3 +1791,34 @@ tr[data-act]:hover {
     font-size: 17px;
     flex: 1
 }
+#area{position:relative}
+#splash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:min(calc(100% - 12px),calc(208.333vw - 25px));aspect-ratio: .48;background:#c1fb47;overflow:hidden;border-radius:28px;z-index:8;animation:fadeSplash .35s 1.25s both}
+#splash img{width:75%;animation:wordIn .72s cubic-bezier(.2,.85,.31,1.16) both}
+@keyframes fadeSplash{to{opacity:0;visibility:hidden;pointer-events:none}}
+@keyframes wordIn{from{opacity:0;transform:translateX(-15%) scale(.79);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+#board .brand:before{display:none}
+#board .brand{width:4.4em;height:1.12em;background:url(__LOGO__) no-repeat left center;color:transparent;overflow:hidden;flex-shrink:0}
+#board .pick{min-height:250px;display:grid;place-items:center}
+.pickLogo{width:52%;transform:rotate(-6deg);animation:arrive .55s}
+#board .role{min-height:116px}
+#board .role .ico{background:#c1fb47}
+#board .alertTab span{position:relative}
+.unread{background:#c1fb47;color:black;border-radius:30px;position:absolute;right:-13px;top:-5px;min-width:22px;font-style:normal;font-weight:800}
+#board .previewAlert{min-height:150px;text-align:left;font-size:38px}
+#board .previewAlert small{font-size:20px}
+.cha{display:flex;align-items:center;gap:14px;padding:20px;background:#c1fb47;border-radius:18px;animation:arrive .35s}
+.cha small{font-size:14px}
+#board .screen .menu small,.screen .stack{overflow-wrap:anywhere}
+#board[data-page="18"] .screen,#board[data-page="48"] .screen{gap:14px}
+#board[data-page="42"] .desk .edge{display:flex;flex-direction:column;gap:18px;margin-bottom:18px}
+#board[data-page="42"] .desk .edge .muted{overflow-wrap:anywhere}
+#board[data-page="23"] .builder input{min-width:0}
+.homeLogo img{display:block}
+#board .brand{background-size:contain}
+.homeLogo img{filter:brightness(0) invert(1)}
+#board .pickLogo{width:41%;transform:none}
+#board .pick{min-height:216px}
+#board .screen .previewAlert{min-height:138px}
+#board .nav .alertTab.sel svg{fill:#c1fb47}
+@media(max-width:730px){header .homeLogo{display:none}header button{padding:7px 8px;font-size:13px}header .bar{gap:2px}}

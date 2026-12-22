@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AfiliGo • Marketplace</title>
-<style>__CSS__</style>
-<main><header><b>// AfiliGo <small>DEMO</small></b><div class=bar id=tabs></div><div class=bar><button onclick="eventsDemo()">Events</button><button onclick="sale()">+ Sale</button><button onclick="resetDemo()">Reset</button></div></header>
-<section id=area><div id=board></div></section><footer><button aria-label="Back" onclick="back()">←</button><select id=jump aria-label="All screens" onchange="go(+this.value)"></select><button aria-label="Next screen" onclick="go(page%titles.length+1)">→</button><button onclick="zoom=!zoom;resize()">Zoom</button><button onclick="document.body.classList.toggle('show');this.classList.toggle('on')">Hints</button></footer></main>
+<link rel="icon" href="__ICON__"><style>__CSS__</style>
+<main><header><button class=homeLogo aria-label="Choose role" onclick="go(32)"><img src="__LOGO__" width="110" alt="AfiliGo"></button><div class=bar id=tabs></div><div class=bar><button onclick="eventsDemo()">Events</button><button onclick="showCha()" aria-label="Show notifications">🔔 Ch-ching!</button><button onclick="sale()">+ Sale</button><button onclick="resetDemo()">Reset</button></div></header>
+<section id=area><div id=board></div><button id=splash aria-label="Skip splash" onclick="this.remove()"><img alt="AfiliGo" src="__LOGO__"></button></section><footer><button aria-label="Back" onclick="back()">←</button><select id=jump aria-label="All screens" onchange="go(+this.value)"></select><button aria-label="Next screen" onclick="go(nextScreen())">→</button><button onclick="zoom=!zoom;resize()">Zoom</button><button onclick="document.body.classList.toggle('show');this.classList.toggle('on')">Hints</button></footer></main>
 <dialog id=pop></dialog><div id=toast role=status></div>
 <script>__JS__</script></html>

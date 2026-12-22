@@ -66,7 +66,7 @@ b.addEventListener('touchend', e => {
     if (zoom || !startTouch) return;
     let t = e.changedTouches[0],
         dx = t.clientX - startTouch.clientX;
-    if (Math.abs(dx) > 84 && Math.abs(t.clientY - startTouch.clientY) < 50) dx > 0 ? back() : go(page % titles.length + 1)
+    if (Math.abs(dx) > 84 && Math.abs(t.clientY - startTouch.clientY) < 50) dx > 0 ? back() : go(nextScreen())
 }, {
     passive: true
 })

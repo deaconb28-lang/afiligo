@@ -49,11 +49,7 @@ function brandPage(p) {
             }), 'outline'))
         case 45:
             return agentPage()
-        case 46:
-            return head('Funding', C('Add funds', topUp, 'black')) + kpis(['Available', 'Reserved for work', 'Committed'], [free(), reserve(), s.spent].map(money)) + progress((s.spent + reserve()) / s.cap * 100) + sp('Budget limit ' + money(s.cap) + chip('Billing controls', 22)) + twocol(edge(h('Protected rewards') + sub('A submission reserves its reward and fee. Pausing stops new activity while existing commitments stay funded.') + sp('Content awaiting review' + badge(queue().length)) + C('Review submissions', 42, 'outline') + sp('Budget alert' + badge(s.alert + '%')) + sp('Auto-pause' + badge(s.auto ? 'On' : 'Off')) + chip('Test fraud checks', fraudTest) + sub((s.blocked || 0) + ' demo events blocked')), edge(h('Disputes') + sub('Simulate an independent decision on a disputed payment.') + (s.events.filter(e => e.status === 'Disputed').map(e => B(e.type + ' · ' + cash(e.pay), () => resolveEvent(e), 'note light')).join('') || badge('No disputed payments')) + s.works.map((w, i) => w.status === 'Disputed' ? B(esc(w.title), () => {
-                review = i;
-                go(42)
-            }, 'note light') : '').join('')))
+        case 46:return fundingPage()
         case 47:
             return insights()
         case 28:
@@ -89,10 +85,7 @@ function builderPlus() {
             go(26);
             notify('Saved locally')
         }))) +
-        twocol('<div class="form builder">' + sp(h('Rocco Annual') + badge('Hybrid rewards')) + sub('Combine events or choose a single payout.') + '<div class="rewardgrid">' + types.map((t, i) => '<div class="reward ' + (a.mode[i] ? 'chosen' : '') + '">' + B(ic(a.mode[i] ? 'circle-check' : 'plus', 24) + t, () => {
-            a.mode[i] = !a.mode[i];
-            render()
-        }, 'row') + '<div class=row>' + (i == 5 ? '%' : '$') + '<input type=number min=0 step=.01 aria-label="' + (i === 0 ? 'Commission' : t) + '" value="' + esc(i ? a.amount[i] : a.fee) + '" oninput="s.draft.amount[' + i + ']=+this.value;' + (!i ? 's.draft.fee=+this.value;' : '') + 'recalc();save()"></div></div>').join('') + '</div>' + sp(inp('Campaign budget', a.cap, 's.draft.cap=+this.value;recalc()', 'number') + select('Access', ['Open to all', 'Invite only'], a.access, 's.draft.access=this.value')) + sp(select('Payout hold', [7, 14, 30, 60], a.days, 's.draft.days=+this.value') + select('Attribution days', [7, 14, 30, 60], a.window, 's.draft.window=+this.value')) + '</div>', h('Creator preview') + '<div class="greenbox preview">' + pic('coin', 0, 'mascot') + '<div id=quote></div>' + brand.replace('brand', 'brand mini') + '</div><div id=quoteDetails class=stack></div>' + r(chip('Terms & limits', terms) + chip('Creative assets', 24)) + flex + C(ic('rocket') + 'Launch campaign', () => launch(a), 'black'), '1.17fr 1fr')
+        twocol('<div class="form builder">' + sp(h('Rocco Annual') + badge('Affiliate')) + sub('Applications require your approval before a link can be issued.')+inp('Commission',a.fee,'s.draft.amount[0]=s.draft.fee=+this.value;recalc()','number')+inp('Ideal audience',a.audience,'s.draft.audience=this.value')+inp('Affiliate guidelines',a.brief,'s.draft.brief=this.value')+sp(inp('Campaign budget', a.cap, 's.draft.cap=+this.value;recalc()', 'number') + select('Access', ['Open to all', 'Invite only'], a.access, 's.draft.access=this.value')) + sp(select('Payout hold', [7, 14, 30, 60], a.days, 's.draft.days=+this.value') + select('Attribution days', [7, 14, 30, 60], a.window, 's.draft.window=+this.value')) + '</div>', h('Creator preview') + '<div class="greenbox preview">' + pic('coin', 0, 'mascot') + '<div id=quote></div>' + brand.replace('brand', 'brand mini') + '</div><div id=quoteDetails class=stack></div>' + r(chip('Creative assets', 24)) + flex + C(ic('rocket') + 'Launch campaign', () => launch(a), 'black'), '1.17fr 1fr')
 }
 
 function recalc() {
@@ -105,18 +98,7 @@ function recalc() {
     $('quoteDetails').innerHTML = sp('Source' + mini(a.source + ' · ' + Math.round(rt * 100) + '%', () => {
         a.source = a.source == 'Direct' ? 'Marketplace' : 'Direct';
         render()
-    })) + sp('Per ' + (types[i] || 'event').toLowerCase() + '<b>' + cash(unit(base, rt)) + '</b>') + sp('Platform fee<b>' + cash(base * rt) + '</b>') + sp('Budget cap<b>' + money(a.cap) + '</b>') + sub('Each enabled event draws from this budget. Unused funds stay available.')
-}
-
-function terms() {
-    let a = s.draft;
-    openP('Campaign terms');
-    let fields = ['audience', 'brief', 'spots', 'threshold', 'months', 'monthly'].map((k, i) => [k, input(['Audience', 'Approval criteria', 'Content spots', 'Bonus sales target', 'Recurring months', 'Monthly price ($)'][i], a[k], i > 1 ? 'number' : i ? 'area' : 'text')]);
-    btn('Save terms', () => {
-        if (fields.slice(2).some(([k, v]) => !(+v.value > 0))) return notify('Set positive limits');
-        fields.forEach(([k, v], i) => a[k] = i > 1 ? +v.value : v.value);
-        render()
-    }, 'lime')
+    })) + sp('Per ' + (types[i] || 'event').toLowerCase() + '<b>' + cash(unit(base, rt)) + '</b>') + sp('Platform fee<b>' + cash(base * rt) + '</b>') + sp('Budget cap<b>' + money(a.cap) + '</b>') + sub('Only paid subscriptions earn commission. Unused funds stay available.')
 }
 
 function launch(a) {
@@ -125,13 +107,8 @@ function launch(a) {
         ...structuredClone(a)
     };
     a.amount[0] = +a.fee;
-    let rt = a.source == 'Direct' ? .05 : .2,
-        required = a.mode.map((on, i) => on ? unit(i === 5 ? a.amount[i] * a.monthly / 100 : a.amount[i], rt) : 0)
-    if (a.mode[7] && !a.mode[0]) return notify('Enable Subscriber to offer a sales challenge')
-    if (a.mode[7] && a.cap < unit(a.amount[0], rt) + unit(a.amount[7], rt)) return notify('Fund at least one subscriber and the challenge reward');
-    if (!a.mode.includes(true) || a.mode.some((on, i) => on && (!(a.amount[i] > 0) || !Number.isFinite(a.amount[i]))) || !(a.cap >= Math.max(...required)) || a.mode[5] && a.amount[5] > 100) return notify('Check reward amounts and budget')
-    if (queue().length) return info('Review open submissions first', 'Resolve reserved work before replacing the campaign.')
-    if (s.subscriptions.some(x => x.name === 'Rocco' && x.active)) return info('Active recurring terms', 'Finish the demo renewal schedule before replacing this program.')
+    let rt=a.source==='Direct'?.05:.20;
+    if(!(a.fee>0 && a.cap>=unit(a.fee,rt) && isFinite(+a.cap)))return notify('Check commission and budget')
     confirmP('Launch Rocco Annual?', a.mode.map((on, i) => on ? reward(i, a) : '').filter(Boolean).join('\n') + '\n' + money(a.cap) + ' cap · ' + a.source + ' fee ' + rt * 100 + '%\nReplaces the current campaign. Existing pending payouts remain payable.', 'Launch demo campaign', () => {
         s.history.push({
             sales: s.sales,
@@ -173,7 +150,7 @@ function topUp() {
 
 function setCap(v) {
     v = +v;
-    if (!isFinite(v) || v < round(s.spent + reserve()) || v <= 0) return notify('Cover existing commitments first');
+    if (!isFinite(v) || v < round(s.spent) || v <= 0) return notify('Cover existing commitments first');
     s.cap = round(v);
     render();
     notify('Budget saved')
@@ -192,7 +169,7 @@ function resolveEvent(e) {
         e.status = 'Pending';
         render()
     }, 'lime');
-    if (!e.protected && e.type !== 'Challenge') btn('Confirm refund', () => refund(e))
+    if (!e.protected) btn('Confirm refund', () => refund(e))
 }
 
 function transactions(ledger) {
@@ -212,21 +189,6 @@ function transactions(ledger) {
 
 function report() {
     download('AfiliGo-events.csv', 'Event,Source,Reward,Total,Status\n' + s.events.filter(e => !e.external).map(e => [e.type, e.source, e.pay, e.cost, e.status].join(',')).join('\n'), 'text/csv')
-}
-
-function reviewPage() {
-    let w = s.works[review];
-    return head('Review work', r(badge(queue().length + ' in review') + chip('Creator studio', 34))) + (!w ? edge(h('Ready for submissions') + sub('Build a sample video in the creator studio. Once you submit, its reward is reserved here.') + C('Make sample content', () => {
-        app = 0;
-        go(34)
-    })) : twocol('<div class="col scroll">' + s.works.map((v, i) => B(line(esc(v.title), v.type + ' · ' + v.status) + cash(v.pay), () => {
-        review = i;
-        render()
-    }, 'row note ' + (i == review ? 'soft' : 'light'))).join('') + '</div>', edge(sp(avatar(0) + badge(w.status)) + h(esc(w.title)) + sub(esc(w.content.slides.slice(1).join(' '))) + C(ic('play') + 'Preview submission', () => movie(w.content), 'outline') + sub(esc(s.config.brief)) + sp('Reserved cost<b>' + cash(queue().includes(w) ? w.cost : 0) + '</b>') + (queue().includes(w) ? C(w.status === 'Disputed' ? 'Resolve & credit' : 'Approve & pay ' + cash(w.pay), () => approve(review)) + C('Request changes', () => edit('Explain required changes', w.reason || 'Add a clearer demonstration.', v => {
-        w.status = 'Revision requested';
-        w.reason = v;
-        notify('Sent to My work')
-    }), 'outline') : C('View payouts', 28)))))
 }
 
 function invite(i) {

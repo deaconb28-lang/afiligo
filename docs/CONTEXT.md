@@ -4,35 +4,33 @@
 
 The first experiment connected developers to paid beta testers. Testing is a brief phase for many apps. AfiliGo focuses on the ongoing problem of acquiring paying customers. The earlier Relay name appears in the design archive. Use AfiliGo for current work.
 
-Start with independent subscription apps. An app owner should be able to set an acquisition limit, publish clear terms and see which creators bring paying subscribers. A creator should be able to earn from a small audience, original work, or distributing approved assets. Rocco is the working demo campaign. All figures, people and standings are examples.
+Start with independent subscription apps. An app owner should be able to set an acquisition limit, publish clear terms and see which creators bring paying subscribers. Rocco is the primary developer example. All figures, people and standings are illustrative.
 
-## Product decisions represented in the demo
+## Current scope
 
-- Affiliate starts with campaign discovery and a tracked link. Creator opens the content studio. Distributor starts with existing assets. People can switch paths without losing earnings.
-- Connected social profiles represent channel access. A production service still needs identity, account ownership and payout checks. A linked profile alone cannot prove a person is trustworthy.
-- Discovery ranks campaigns by beginner outcomes, earnings per click, payout speed or reward. The trust view shows sample size and refunds. Keep new campaigns separate from measured performance.
-- Developers can combine subscriptions, original video, qualified views, activation, trial, recurring revenue, licensing and milestone bonuses. Define precisely what qualifies before taking real funds.
-- Free entry, $49/month Pro and managed recruitment are hypotheses. Direct referrals cost 5% of creator rewards. Marketplace referrals cost 20%. A $10 marketplace video reserves $12 and credits $10 upon approval. No fee is deducted from the creator reward.
-- Charge for successful outcomes and test whether that margin can fund beginner incentives. There is no live subsidy pool. Track time to first earnings, creator retention, acquisition cost after reversals, and repeat funding before expanding.
-- Claude and ChatGPT show the intended MCP experience. Review access, inspect app setup, test attribution, draft terms, shortlist creators, then get explicit launch approval. The prototype uses local scripted responses.
+Launch with affiliate commissions on paid subscriptions only. Earlier concepts explored paid submissions, licensing, challenges and recurring rewards. Those are archived. The retained creative library offers promotional materials for affiliate links.
 
-## Implementation map
+1. Start with the Creator or Developer choice. The demo lets one person switch perspectives. Production accounts need separate permissions.
+2. Creator connects a sample social profile and sends a short pitch. A connected account establishes channel access only. It does not prove identity.
+3. The app reviews the public profile and application. A decline includes feedback and permits reapplication. An invitation to apply does not unlock links. Approval is per app, so replacing the terms of a campaign for the same app retains the relationship.
+4. Approved creators can issue tracked links. Only approved apps with active links can appear in the combined profile and storefront. Developer review uses the same public profile.
+5. A sale creates pending creator earnings and developer spend. The example marketplace rate is 20% of commission and the direct rate is 5%. For a $15 commission that costs the developer $18 or $15.75 respectively. Refund and settlement actions are simulated. Alerts include decisions and sales. A sample notification never credits money.
 
-The standalone page is generated. Edit src and assets, run the build and check in index.html. No build-time network access is necessary. Files share a classic script scope and load in the order in build.py.
+Free entry, Pro pricing, managed recruitment and the two fee rates are hypotheses. Test creator activation, time to approval, first earnings, developer acquisition cost after refunds and repeat funding before adding other revenue models.
 
-| Area | Files |
+## Implementation
+
+Edit src and assets, run the build and check in index.html. Scripts share one classic scope in the order specified by build.py. The active route order lives in src/affiliate.js. IDs remain stable across the archive and current UI, so gaps are intentional.
+
+| Area | Source |
 | --- | --- |
-| Demo shell, fonts, styling and interactions | page.html, styles.css, motion.js, ui.js |
-| Local storage, dialogs, links and initial data | state.js, marketplace.js |
-| Creator onboarding, links, profile and earnings | creator.js, discovery.js |
-| Scene editor, captions, local media and export | studio.js |
-| Developer dashboard, campaign terms and approval queue | developer.js, campaigns.js |
-| Reservations, event credits, holds, reversals and renewals | ledger.js |
-| Assistant connection, chat and simulated setup | assistant.js, agent.js |
+| Role choice, application decisions, public profile, alerts and funding | affiliate.js |
+| Layout, navigation, persistence and motion | page.html, styles.css, state.js, ui.js, motion.js |
+| Creator discovery, onboarding, brand assets and links | creator.js, discovery.js, marketplace.js |
+| Developer workspace, pricing, invitations and commissions | developer.js, campaigns.js, ledger.js |
+| Simulated Claude, ChatGPT and MCP setup | assistant.js, agent.js |
 
-Screens 1–20 cover creator flows, 21–28 developer tools and 29–31 assistant views. Screens 32–40 extend creator features, 41–47 extend developer features and 48 previews the public storefront. Navigation uses numeric IDs. Add screens without renumbering existing routes.
-
-The creator and developer share one in-memory state object persisted under afiligoPlus1. Use the tabs in one page to switch roles. Reset clears demo progress. Uploaded media can be session-only. The studio renders a canvas and uses browser recording for export. Scripts and recommendations are templates. Keep the UI built from real HTML controls. Preserve the white background, black type, lime accent, spring feedback, counters, celebratory motion and reduced-motion preference.
+State persists under afiligoAffiliate1 in local storage. The single demo inbox simulates decisions by different app owners. The + Sale simulator uses Rocco. Storefront URLs, social verification, assistant tools and payouts are local examples. Keep the interface built from HTML controls and preserve spring transitions, reduced motion and sound controls.
 
 ## First production milestone
 

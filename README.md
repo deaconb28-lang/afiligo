@@ -1,26 +1,28 @@
 # AfiliGo
 
-An interactive marketplace prototype for independent app developers and creators. Developers can fund campaigns and review creative work. Creators can earn through referrals, original content and distribution.
+![AfiliGo](brand/wordmark.svg)
 
-## Run the demo
+An affiliate marketplace for independent apps. Creators request permission to promote an app. Its developer reviews the application and approves or declines. Approved creators can generate links and earn a commission for each paid subscriber.
 
-Download **index.html** and open it in a recent Chromium browser. It includes the fonts, icons, images, styles and scripts. For local development, run `python3 -m http.server 8000 --bind 127.0.0.1` here and open [localhost](http://127.0.0.1:8000/).
+## Try the prototype
 
-Use the Creator, Developer and AI tabs to switch perspectives. All three share demo data in this browser. Use Reset to start over. The 48-screen selector lets you jump to any view.
+Download [index.html](index.html) using GitHub’s **Download raw file** button. Open the file in a recent Chromium browser. The HTML includes all runtime CSS, scripts, images, fonts, icons and the splash animation. No server or account is required.
 
-## Try both sides
+1. Choose **Creator**, finish demo onboarding, open **Rocco** and apply.
+2. Switch to **Developer**. In **Applications**, review the profile and approve or decline. Declined creators can revise and reapply.
+3. Switch back to **Creator → Alerts** and open the approval. Choose **Get my link → Create link**. Add the app to **Profile** to feature it alongside performance stats.
+4. **Show notifications** previews the Ch-ching! sound and animation without changing funds. **+ Sale** simulates a real ledger entry after confirmation. Check the creator’s pending earnings and the developer’s payouts.
+5. **Events → Advance 30 days** simulates settlement. **Reset** clears this browser’s demo progress.
 
-1. Finish the simulated creator onboarding. Connect a sample social profile and choose Creator.
-2. Edit a scene, preview the video, then submit the work for review. Confirm rights and select the $10 video reward.
-3. Switch to Developer and open Review work. Request changes or approve the video.
-4. Check the pending balance in Creator → Earnings. Under Events, advance 30 days and try a simulated cash-out.
-5. In Developer → New campaign, try Smart setup. Compare marketplace fees with inviting your own partners. Launching replaces the active demo campaign.
+The 42-screen selector supports quick reviews. Both roles share one local browser state. Rescued and Form illustrate existing approved partnerships. Rocco and Recall begin without approval. No funds move, and no external services receive messages.
 
 ## Project map
 
-- [Product and engineering context](docs/CONTEXT.md) covers the business model, user flows, design and production gaps.
-- [Design gallery](design/README.md) includes the original screens, verification flow, assistant concepts and earlier design directions.
-- [Source](src/) contains the editable UI. [Assets](assets/) contains the illustrations, photos, icons and fonts used at runtime.
-- Run `python3 build.py` after edits. Commit the updated standalone page with your changes. See [tests](tests/) for browser checks.
+- [Product and engineering context](docs/CONTEXT.md)
+- [Brand assets and guidelines](brand/README.md)
+- [Design gallery and earlier explorations](design/README.md)
+- [Editable source](src/) and [runtime assets](assets/)
+- [Browser tests](tests/README.md)
+- [Archived 48-screen prototype](https://github.com/deaconb28-lang/afiligo/tree/22ae4368154ffa43d5cb9d38be4109fdea3a2034)
 
-All accounts, financial events, assistant responses and integrations are simulated. There is no live payment service, social login, hosted storefront or MCP server. No credentials are needed.
+Run `python3 build.py` after editing source or runtime assets. Commit the generated index.html too. For local development, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/).

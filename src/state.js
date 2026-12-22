@@ -8,7 +8,7 @@ const names = ['Maya Chen', 'Jordan Lee', 'Sam Rivera', 'Ava Parker'],
     rates = [15, 20, 12, 18],
     desc = ['Try a money lesson', 'Try a workout plan', 'Try a focus session', 'Try a study session'],
     interests = ['Education', 'Fitness', 'Finance', 'Productivity', 'Wellness', 'Travel']
-let page = 1,
+let page = 32,
     stack = [],
     zoom = false,
     W, app = 0,
@@ -71,12 +71,12 @@ const init = () => ({
 })
 let s = init();
 try {
-    Object.assign(s, JSON.parse(localStorage.getItem('afiligoPlus1') || '{}'))
+    Object.assign(s, JSON.parse(localStorage.getItem('afiligoAffiliate1') || '{}'))
 } catch {}
 
 function save() {
     try {
-        localStorage.setItem('afiligoPlus1', JSON.stringify(s))
+        localStorage.setItem('afiligoAffiliate1', JSON.stringify(s))
     } catch {}
 }
 const money = n => '$' + Number(n).toLocaleString('en-US', {
@@ -185,6 +185,7 @@ function download(name, text, type = 'text/plain') {
 }
 
 function go(n) {
+    if(!screens.includes(n)) n=32;
     if (page != n) stack.push(page);
     if ((isMob(page)) != (isMob(n))) zoom = false;
     page = n;
@@ -193,7 +194,7 @@ function go(n) {
 
 function back() {
     if (d.open) return d.close();
-    page = stack.pop() || Math.max(1, page - 1);
+    page = stack.pop() || 32;
     render()
 }
 
@@ -213,7 +214,7 @@ function resetDemo() {
         last = 0;
         media = [];
         stack = [];
-        page = 1;
+        page = 32;
         zoom = false;
         render()
     })
@@ -221,7 +222,7 @@ function resetDemo() {
 onresize = resize;
 document.onkeydown = e => {
     if (d.open || e.target.matches('input,select,textarea')) return;
-    if (e.key == 'ArrowRight') go(page % titles.length + 1);
+    if (e.key == 'ArrowRight') go(nextScreen());
     if (e.key == 'ArrowLeft') back()
 }
 titles.forEach((t, i) => $('jump').add(new Option(String(i + 1).padStart(2, '0') + '  ' + t, i + 1)))
@@ -242,7 +243,7 @@ function info(t, v) {
 }
 
 function path() {
-    let a = 'afiligo.to/maya/' + apps[app].toLowerCase();
+    let a = 'afiligo.to/' + s.handle + '/' + apps[app].toLowerCase();
     return a + '-' + (1 + s.links.filter(l => l.name == apps[app]).length)
 }
 

@@ -8,7 +8,7 @@ SRC = ROOT / "src"
 ASSETS = ROOT / "assets"
 SCRIPTS = (
     "state", "motion", "ui", "creator", "developer", "assistant",
-    "marketplace", "discovery", "studio", "ledger", "campaigns", "agent",
+    "marketplace", "discovery", "ledger", "campaigns", "agent", "affiliate",
 )
 
 
@@ -29,6 +29,8 @@ def build():
         css = css.replace(f"__{font}__", uri)
     page = (SRC / "page.html").read_text(encoding="utf8")
     page = page.replace("__CSS__", css).replace("__JS__", "\n;\n".join(script))
+    for key,name in [("MARK","mark"),("LOGO","wordmark"),("ICON","app-icon")]:
+        page = page.replace("__"+key+"__", data_uri(ROOT / "brand" / (name+".svg"), "image/svg+xml"))
     notices = (ASSETS / "NOTICES.txt").read_text(encoding="utf8")
     (ROOT / "index.html").write_bytes((page + "<!-- " + notices + " -->\n").encode("utf8"))
 

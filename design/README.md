@@ -1,6 +1,6 @@
 # AfiliGo design gallery
 
-The 18 current boards cover the original 31 screens. The coded demo adds 17 more screens. Use the running demo for the current navigation, fee logic and copy. The boards contain sample data and some early labels.
+The 18 current boards cover the original 31 screens. These boards predate the affiliate-only release. The live prototype contains 42 routes. See the brand directory for the current link-and-spark identity. Use the running demo for the current navigation, fee logic and copy. The boards contain sample data and some early labels.
 
 [Walkthrough PDF](AfiliGo-Walkthrough.pdf) · [Social verification](verify.png)
 
