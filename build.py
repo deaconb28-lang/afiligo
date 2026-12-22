@@ -8,7 +8,7 @@ SRC = ROOT / "src"
 ASSETS = ROOT / "assets"
 SCRIPTS = (
     "state", "motion", "ui", "creator", "developer", "assistant",
-    "marketplace", "discovery", "ledger", "campaigns", "agent", "affiliate", "routes",
+    "marketplace", "discovery", "ledger", "campaigns", "agent", "affiliate", "earn", "routes",
 )
 
 

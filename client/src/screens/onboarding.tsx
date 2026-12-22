@@ -1,3 +1,4 @@
+import { EarnGuide } from '@/ui/earn-guide';
 import Svg, { Path } from 'react-native-svg';
 import { View, type ViewStyle } from 'react-native';
 
@@ -184,7 +185,8 @@ export function Connected() {
       <HeroArt n="pass" max={310} min={200} />
       <H1>{'Profile\nconnected'}</H1>
       <Note><Pic n="face" size={110} /><Line title="Maya Chen" sub={social + ' · @mayachen'} /><Pic n="verified3d" size={46} plain /></Note>
-      <Sub center>Apply to apps to unlock your links.</Sub>
+      <Sub center>Get approved, post a demo and share your link. Earn on qualifying sales.</Sub>
+      <EarnGuide />
       <Flex />
       <Cta onPress={() => to('/creator/discover')}>Explore campaigns</Cta>
       <Chip icon="bell" onPress={showCha}>Show notifications</Chip>

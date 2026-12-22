@@ -63,7 +63,7 @@ function mobile(p) {
                 go(5)
             })) + B('Choose another profile', 3, 'center')
         case 5:
-            return artwork('pass') + ttl('Profile connected') + note(pic('face', 110) + line('Maya Chen', s.social + ' · @mayachen') + ic('badge-check', 39)) + mid(sub('Apply to apps to unlock your links.')) + flex + C('Explore campaigns', 6) + B(ic('bell')+' Show notifications',showCha,'chip')
+            return artwork('pass') + ttl('Profile connected') + note(pic('face', 110) + line('Maya Chen', s.social + ' · @mayachen') + ic('badge-check', 39)) + mid(sub('Get approved, post a demo and share your link. Earn on qualifying sales.')) + earnButton() + flex + C('Explore campaigns', 6) + B(ic('bell')+' Show notifications',showCha,'chip')
         case 8:
             return ttl('Create link') + (app ? '' : pic('banner', 0, 'cover')) + r(icon + line(name, offer(app))) + select('Channel', channels, s.channel, 's.channel=this.value') + inp('Link name', s.label, 's.label=this.value') + select('Destination', ['App Store', 'Landing page'], s.dest, 's.dest=this.value') + '<b>Link preview</b>' + note(ic('link') + '<b>' + path() + '</b>') + flex + C('Create link', () => {
                 if (!profileCheck() || !approved(app)) return;
@@ -86,7 +86,7 @@ function mobile(p) {
                 go(9)
             })
         case 9:
-            return artwork('link') + hero('Your link<br>is ready') + B(ic('link') + esc(url) + flex + ic('copy'), () => copy(url), 'row note light') + C('Copy link', () => copy(url), 'black') + h('Share link') + sp([0, 1, 2, 3, 4].map(i => B(i === 4 ? ic('ellipsis') : soc(i, 64), () => share(url, i), 'ico', channels[i] || 'Share')).join('')) + soft(line('Disclosure', 'I earn a commission if you subscribe through my link.') + ib('copy', () => copy(disclosure), 'Copy disclosure')) + flex + C('View my links', 13)
+            return artwork('link') + hero('Your link<br>is ready') + B(ic('link') + esc(url) + flex + ic('copy'), () => copy(url), 'row note light') + C('Copy link', () => copy(url), 'black') + sub('Use this link everywhere you post. Tell viewers where to tap.') + earnButton() + h('Share link') + sp([0, 1, 2, 3, 4].map(i => B(i === 4 ? ic('ellipsis') : soc(i, 64), () => share(url, i), 'ico', channels[i] || 'Share')).join('')) + soft(line('Disclosure', 'I earn a commission if you subscribe through my link.') + ib('copy', () => copy(disclosure), 'Copy disclosure')) + flex + C('View my links', 13)
         case 10:
             return sp(h('Brand assets') + chip('Campaign', 7, true)) + r(icon + line(name, 'Creator tools')) + chips(['Videos', 'Images', 'Scripts'], kind, i => kind = i) + '<div class="grid grow" style="overflow:auto;grid-auto-rows:149px">' + media.filter(m => m.type.startsWith(kind ? 'image' : 'video') && kind !== 2).map(m => B(esc(m.name), () => preview(m), 'light center')).join('') + deck.map((t, i) => kind == 0 ? video(i) : kind == 1 ? B(pic(i == 5 ? 'banner' : 'photo' + i, 0, 'cover'), () => download('creative.webp', dataBlob(art[i == 5 ? 'banner' : 'photo' + i])), 'video', 'Download image ' + i) : B(t + ' ↗', () => {
                 active = i;
@@ -95,7 +95,7 @@ function mobile(p) {
         case 11:
             return ttl('Asset preview') + '<div class="grow col">' + B(pic(active == 1 ? 'product' : 'photo' + active % 5, 0, '') + (active == 1 ? '' : '<span class=play>' + ic('play') + '</span>'), () => playDemo(false), 'video grow', 'Play preview') + h(deck[active]) + sub('1080 × 1920 · ' + [21, 24, 15, 18, 27, 20][active] + ' sec') + '</div>' + sp(B('Caption studio', 12) + ib('pencil', 12, 'Write caption')) + C(ic('download') + 'Download video', () => playDemo(true))
         case 12:
-            return ttl('Caption studio') + select('Format', ['Instagram Reel', 'TikTok', 'YouTube Short'], s.format, 's.format=this.value') + select('Angle', ['Family money habits', 'First impressions', 'Quick demo'], s.angle, 's.angle=this.value') + sub('Draft') + '<div class="edge stack grow">' + note(disclosure) + '<textarea aria-label="Caption" style="border:0;font-weight:700;flex:1;resize:none" oninput="s.caption=this.value;save()">' + esc(s.caption) + '</textarea></div>' + C(ic('refresh-cw') + 'Regenerate', () => {
+            return ttl('Caption studio') + earnButton() + select('Format', ['Instagram Reel', 'TikTok', 'YouTube Short'], s.format, 's.format=this.value') + select('Angle', ['Family money habits', 'First impressions', 'Quick demo'], s.angle, 's.angle=this.value') + sub('Draft') + '<div class="edge stack grow">' + note(disclosure) + '<textarea aria-label="Caption" style="border:0;font-weight:700;flex:1;resize:none" oninput="s.caption=this.value;save()">' + esc(s.caption) + '</textarea></div>' + C(ic('refresh-cw') + 'Regenerate', () => {
                 s.caption = s.caption.startsWith('Here') ? 'Try ' + name + ' with me. What would you try first?' : 'Here’s a quick look at ' + name + '. ' + s.angle + ' in under a minute.';
                 render()
             }, '') + C(ic('copy') + 'Copy caption', () => copy(disclosure + '\n' + s.caption))

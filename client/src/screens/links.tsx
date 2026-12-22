@@ -1,3 +1,4 @@
+import { EarnGuide } from '@/ui/earn-guide';
 import { Redirect, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -31,6 +32,8 @@ export function LinkReady() {
         <Ic n="link" /><T style={kit.grow} numberOfLines={1}>{l.path}</T><Ic n="copy" />
       </Press>
       <Cta tone="black" onPress={() => copy(l.path)}>Copy link</Cta>
+      <Sub>Use this link everywhere you post. Tell viewers where to tap.</Sub>
+      <EarnGuide />
       <H2>Share link</H2>
       <Between>
         {[0, 1, 2, 3, 4].map((i) => (

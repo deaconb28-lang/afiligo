@@ -1843,3 +1843,11 @@ header .homeLogo:hover {background:#333}
 }
 #board[data-page="5"] .screen{gap:10px!important}
 #board[data-page="5"] .heroart{max-height:310px!important;object-fit:contain}
+
+dialog .editorSoon {background:#efffd2;color:#192300;padding:10px;border-radius:12px;font-weight:650}
+.upside {background:#101113;color:white;padding:20px;border-radius:22px;margin-bottom:16px;font:14px/1.45 Inter,sans-serif}
+.upside small,.upside b {color:#c1fb47;font-weight:750}
+.upside small {letter-spacing:1.5px}
+.upside h3 {margin:7px 0;font:800 26px/1 Tight,sans-serif;letter-spacing:-.7px}
+.upside svg {display:block;width:100%;margin:10px 0}
+.upside p {color:#c9cbd2;margin:6px 0 0;font-size:13px}

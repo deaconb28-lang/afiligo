@@ -19,7 +19,7 @@ function details(i){
     sub(i?desc[i]:esc(audience()))+boxy(h(offer(i))+sub((i?30:s.window)+' day attribution · '+(i?30:s.days)+' day hold'))+
     sp(stat(v.fresh?'New':cash(v.epc),'Per click')+stat(v.fresh?'—':v.win+'%','Earned')+stat(i?'Open':money(free()),'Available'))+
     (a?note(ic(approved(i)?'badge-check':'clock-3')+line(a.status==='Pending'?'Application pending':a.status,esc(a.reason||'The app owner will review your profile.'))):sub('Apply with your profile. The app owner must approve you before you can create links.'))+
-    flex+(approved(i)?C('Get my link',enroll):pending?C('View application',33,'outline'):C(a?'Apply again':'Apply to promote',applyNow))+
+    earnButton()+flex+(approved(i)?C('Get my link',enroll):pending?C('View application',33,'outline'):C(a?'Apply again':'Apply to promote',applyNow))+
     (approved(i)?C('Brand assets',10,'outline'):'')
 }
 function applyNow(){
