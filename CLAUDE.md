@@ -119,3 +119,7 @@ Implement this path before filling out secondary screens. Include a reproducible
 Keep How to earn accessible from profile connection, campaign details, the ready link and Caption studio. Explain app approval, recording a product demo, link placement and commission disclosure, holds and reversals. The graphic compares a hypothetical $150 flat UGC deal with $15 per qualifying sale. Always include the zero-sales outcome. Editor invites are separate from audience links. Keep the code empty in src/earn.js and client/src/ui/earn-guide.tsx until the partner supplies one.
 
 Browse [64 optional assets](assets/reserve/README.md) and [the next pilot](docs/PILOT.md). The retired A mark is archival only.
+
+## First-sale pilot
+
+Read [pilot/README.md](pilot/README.md) before changing the pilot. Keep its account, checkout and transfer paths separate from local demo state. Never enable real money from the walkthrough. Keep src/scripts.json and client/src/lib/scripts.json identical. Test creator scripts at phone width with tests/kit.py and the two-role pilot with tests/pilot.py.

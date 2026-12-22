@@ -11,7 +11,7 @@ function rolePicker(){
     return '<div class="pick greenbox">'+wave+'<img class=pickLogo src="__MARK__" alt=""></div>'+ttl('How will you use AfiliGo?')+
     [['Creator','Earn commission by sharing apps you love.','user-round'],['Developer','Grow your app with approved affiliates.','layers']].map(([title,desc,icon],i)=>
     B('<span class="ico on">'+ic(icon,32)+'</span>'+line(title,desc)+arrow,i?developerEntry():s.connected?6:1,'role row light',title)).join('')+
-    flex+mid(sub('You can switch roles anytime.'))
+    (document.documentElement.hasAttribute("data-pilot")?B("Rocco pilot sign in",()=>location.assign("/pilot"),"chip"):"")+flex+mid(sub('You can switch roles anytime.'))
 }
 function details(i){
     const a=s.applications[i],v=rating(i),pending=a?.status==='Pending'
@@ -19,7 +19,7 @@ function details(i){
     sub(i?desc[i]:esc(audience()))+boxy(h(offer(i))+sub((i?30:s.window)+' day attribution · '+(i?30:s.days)+' day hold'))+
     sp(stat(v.fresh?'New':cash(v.epc),'Per click')+stat(v.fresh?'—':v.win+'%','Earned')+stat(i?'Open':money(free()),'Available'))+
     (a?note(ic(approved(i)?'badge-check':'clock-3')+line(a.status==='Pending'?'Application pending':a.status,esc(a.reason||'The app owner will review your profile.'))):sub('Apply with your profile. The app owner must approve you before you can create links.'))+
-    earnButton()+flex+(approved(i)?C('Get my link',enroll):pending?C('View application',33,'outline'):C(a?'Apply again':'Apply to promote',applyNow))+
+    toolsButton(i)+earnButton()+flex+(approved(i)?C('Get my link',enroll):pending?C('View application',33,'outline'):C(a?'Apply again':'Apply to promote',applyNow))+
     (approved(i)?C('Brand assets',10,'outline'):'')
 }
 function applyNow(){

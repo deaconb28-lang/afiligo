@@ -20,3 +20,30 @@ function earnGuide() {
     btn('Got it', () => {}, 'lime')
 }
 const earnButton = () => B('How to earn', earnGuide, 'chip')
+
+function creatorTools(i, index=0) {
+    const rate=i?rates[i]:s.config.fee
+    openP(apps[i]+' creator kit',cash(rate)+' per qualifying subscriber. Estimates only.')
+    const total=el('h2',d,'')
+    const range=input('Qualifying sales',10,'range')
+    range.min=0;range.max=100
+    const delta=el('p',d,'')
+    range.oninput=()=>{
+        const earnings=round(rate*Number(range.value)), gap=round(earnings-150)
+        total.textContent=range.value+' sales · '+cash(earnings)
+        delta.textContent=gap===0?'Equal to a $150 flat UGC fee.':cash(Math.abs(gap))+(gap>0?' more':' less')+' than a $150 flat UGC fee.'
+    }
+    range.oninput()
+    const [hook,shot]=filmScripts[i][index]
+    const script='0–3s  “'+hook+'”\n\n3–15s  '+shot+'\n\n15–20s  “Try '+apps[i]+' through my link in bio. I earn a commission if you subscribe.”'
+    el('strong',d,'20-second script · '+(index+1)+' of 2')
+    el('p',d,script)
+    btn('Copy script',()=>copy(script),'lime')
+    btn('Another script',()=>creatorTools(i,1-index))
+    btn('Use opening in caption',()=>{s.caption=hook+' Try '+apps[i]+' via my link in bio.';go(12)})
+    const links=s.links.filter(l=>l.name===apps[i]&&!l.archived)
+    if(approved(i)&&s.connected)for(const l of links)btn('Copy caption · '+l.label,()=>copy(disclosure+'\n'+hook+' Try '+apps[i]+' here https://'+l.path))
+    else el('p',d,'Apply and get approved before sharing a personal link.')
+    btn('How to earn',earnGuide)
+}
+const toolsButton=i=>B('Scripts & earnings calculator',()=>creatorTools(i),'chip')
