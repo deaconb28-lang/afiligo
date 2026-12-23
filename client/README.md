@@ -53,7 +53,7 @@ If Playwright has no browser of its own, set `CHROMIUM` to the path of one.
 
 ## The simulated iPhone
 
-In a browser window at least 600px wide, creator screens run inside an iPhone 17 Pro frame. The app inside is laid out at the phone's real size, 402 × 874 points with a 62-point top and 34-point bottom safe area, then scaled to fit. Dialogs, toasts and confetti stay inside its screen. It copies layout, not iOS itself: check scrolling feel, haptics, sound and the keyboard on a real iPhone.
+On a computer, in any window wider than 440px, creator screens and the marketplace sign-in run inside an iPhone 17 Pro frame. The app inside is laid out at the phone's real size, 402 × 874 points with a 62-point top and 34-point bottom safe area, then scaled to fit. Dialogs, toasts and confetti stay inside its screen. It copies layout, not iOS itself: check scrolling feel, haptics, sound and the keyboard on a real iPhone.
 
 ## Shared marketplace (optional, beta)
 

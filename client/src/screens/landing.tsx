@@ -7,6 +7,7 @@ import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useS
 import { choose } from '@/lib/actions';
 import { APPS, cash, feeRate, money, unit, type Source } from '@/lib/model';
 import { creatorEntry, developerEntry } from '@/lib/nav';
+import { PhoneShot } from '@/ui/device';
 import { Wordmark } from '@/ui/brand';
 import { Ic, Pic, T, type TProps } from '@/ui/kit';
 import { rangeKeys } from '@/ui/range';
@@ -166,9 +167,9 @@ export function Landing() {
           {c ? (
             <>
               {(['discovery', 'earnings'] as const).map((n, i) => (
-                <View key={n} style={{ position: 'absolute', width: '47%', aspectRatio: 0.48, borderRadius: 24, overflow: 'hidden', boxShadow: '0 10px 40px #0002', transform: [{ rotate: i ? '5deg' : '-6deg' }], ...(i ? { right: '4%', top: 9 } : { left: '3%', top: 17 }) }}>
-                  <Pic n={n} style={{ width: '100%', height: '100%' }} />
-                </View>
+                <PhoneShot key={n} style={{ position: 'absolute', width: '47%', transform: [{ rotate: i ? '5deg' : '-6deg' }], ...(i ? { right: '4%', top: 9 } : { left: '3%', top: 17 }) }}>
+                  <Pic n={n} style={{ width: '100%', aspectRatio: 0.48 }} />
+                </PhoneShot>
               ))}
             </>
           ) : (

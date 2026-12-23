@@ -300,9 +300,20 @@ def iphone(browser):
     a.t.keyboard.press('Escape')
     a.click('Developer', role='tab')
     expect(phone).to_have_count(0)
+    a.open('/live')
+    expect(phone).to_be_visible()
     a.t.set_viewport_size({'width': 500, 'height': 900})
     a.open('/creator/discover')
+    expect(phone).to_be_visible()
+    a.fits()
+    a.t.set_viewport_size({'width': 430, 'height': 900})
     expect(phone).to_have_count(0)
+    # A real phone turned sideways is wide, but never shows a phone inside a phone.
+    turned = App(browser, 874, 402, has_touch=True, is_mobile=True, screen={'width': 874, 'height': 402})
+    turned.open('/creator/discover')
+    turned.t.locator('[data-testid=board]').locator('visible=true').first.wait_for()
+    expect(turned.t.get_by_test_id('iphone')).to_have_count(0)
+    turned.done()
     a.done()
 
 

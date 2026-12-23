@@ -20,7 +20,14 @@ export function useViewport() {
   return useContext(FrameCtx) ? SCREEN : window;
 }
 
-const isPhone = (path: string) => path === '/demo' || path.startsWith('/creator') || path === '/live/creator';
+const isPhone = (path: string) => path === '/demo' || path.startsWith('/creator') || path === '/live' || path === '/live/creator';
+
+/** Real phones already are the frame. Computers get it at any width a phone wouldn't have; touch screens only at tablet size. */
+const roomFor = (width: number) => {
+  if (Platform.OS !== 'web') return false;
+  if (globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return width > 440;
+  return width >= 600 && Math.min(globalThis.screen.width, globalThis.screen.height) >= 600;
+};
 
 const clock = () => {
   const now = new Date();
@@ -55,7 +62,7 @@ const BUTTONS: ViewStyle[] = [
 ];
 
 /**
- * On a wide website, creator screens run inside a simulated iPhone: laid out at its exact size in points with its safe areas,
+ * On a computer, creator screens run inside a simulated iPhone: laid out at its exact size in points with its safe areas,
  * then scaled to fit the window. Phones, the installed app and developer screens fill the window as usual.
  * The tree keeps one shape either way, so switching roles never remounts the navigator.
  */
@@ -64,9 +71,9 @@ export function Device({ children }: { children: ReactNode }) {
   const window = useWindowDimensions();
   const real = useSafeAreaInsets();
   const [area, setArea] = useState(0);
-  const on = Platform.OS === 'web' && window.width >= 600 && isPhone(path);
+  const on = isPhone(path) && roomFor(window.width);
   const height = area || window.height - 62;
-  const scale = Math.min(1, (height - 2 * (EDGE + MARGIN)) / SCREEN.height);
+  const scale = Math.min(1, (height - 2 * (EDGE + MARGIN)) / SCREEN.height, (window.width - 2 * (EDGE + MARGIN)) / SCREEN.width);
   const frame = useMemo(() => (on ? { scale, area: height } : null), [on, scale, height]);
   return (
     <FrameCtx.Provider value={frame}>
@@ -107,6 +114,19 @@ export function DeviceModal({ children, animationType, ...rest }: ModalProps) {
 export function PointerSpace({ children }: { children: ReactNode }) {
   const scale = useContext(FrameCtx)?.scale ?? 1;
   return <View style={{ width: `${scale * 100}%`, transformOrigin: 'left center', transform: [{ scale: 1 / scale }] }}>{children}</View>;
+}
+
+/** The same iPhone body around a picture of a screen, sized by its container. */
+export function PhoneShot({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  const [width, setWidth] = useState(250);
+  const u = width / (SCREEN.width + 2 * EDGE);
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={[{ padding: EDGE * u, borderRadius: (RADIUS + EDGE) * u, backgroundColor: '#050506', boxShadow: `inset 0 0 0 ${Math.max(1, 3 * u)}px #8d9096, 0 10px 40px #0003` }, style]}>
+      <View style={{ width: '100%', borderRadius: RADIUS * u, overflow: 'hidden', backgroundColor: '#fff' }}>{children}</View>
+      <View style={{ position: 'absolute', alignSelf: 'center', top: (EDGE + 14) * u, width: 118 * u, height: 35 * u, borderRadius: 18 * u, backgroundColor: '#000' }} />
+    </View>
+  );
 }
 
 const css = StyleSheet.create({
