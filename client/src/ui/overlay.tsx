@@ -1,10 +1,12 @@
 import { BlurView } from 'expo-blur';
+import { usePathname } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { BackHandler, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { closeDialog, useOverlay, type Dialog as DialogModel, type InputKind, type InputRef } from '@/lib/overlay';
+import { DeviceModal, useViewport } from './device';
 import { Input } from './fields';
 import { EASE, Press, T } from './kit';
 import { Confetti } from './motion';
@@ -45,7 +47,8 @@ function DialogInput({ label, model, kind }: { label: string; model: InputRef; k
 }
 
 function Panel({ d }: { d: DialogModel }) {
-  const { width, height } = useWindowDimensions();
+  const live = usePathname().startsWith('/live');
+  const { width, height } = useViewport();
   const quiet = useReducedMotion();
   const t = useSharedValue(quiet ? 1 : 0);
   useEffect(() => {
@@ -62,7 +65,7 @@ function Panel({ d }: { d: DialogModel }) {
       style={[{ width: Math.min(440, width * 0.95), maxHeight: height * 0.9, borderRadius: 24, backgroundColor: '#fff', boxShadow: '0 15px 80px #0003' }, a]}>
       <ScrollView key={d.id} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <T size={12} w={700} ls={1} color="#41512b" style={{ marginTop: 3 }}>{'// AfiliGo   ·   DEMO'}</T>
+          <T size={12} w={700} ls={1} color="#41512b" style={{ marginTop: 3 }}>{'// AfiliGo   ·   ' + (live ? 'BETA' : 'DEMO')}</T>
           <Press label="Close" onPress={closeDialog} w={700} style={{ backgroundColor: '#eff1f4', paddingVertical: 7, paddingHorizontal: 12, borderRadius: 12 }}>
             <T>×</T>
           </Press>
@@ -134,7 +137,7 @@ export function DialogHost() {
       {native ? (
         <View style={StyleSheet.absoluteFill}><Backdrop d={d} /></View>
       ) : (
-        <Modal transparent visible animationType="none" onRequestClose={closeDialog}><Backdrop d={d} /></Modal>
+        <DeviceModal visible animationType="none" onRequestClose={closeDialog}><Backdrop d={d} /></DeviceModal>
       )}
     </Unscaled>
   );

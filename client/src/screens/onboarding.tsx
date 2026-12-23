@@ -60,6 +60,7 @@ export function RolePicker() {
           </Press>
         </Arrive>
       ))}
+      {!!process.env.EXPO_PUBLIC_MARKETPLACE && <Chip onPress={() => to('/live')}>Shared marketplace · Beta</Chip>}
       {pilot && <Chip onPress={() => Linking.openURL(pilot)}>Rocco pilot sign in</Chip>}
       <Flex />
       <Sub center>You can switch roles anytime.</Sub>

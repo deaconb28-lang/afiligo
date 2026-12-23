@@ -2,7 +2,9 @@
 import json
 import os
 import re
+import subprocess
 import sys
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -89,7 +91,9 @@ def two_sided(browser):
     a.at('/creator/links/rocco-1/ready')
     a.click('View my links')
     a.click('Profile', role='tab')
-    a.click('Add app', 'Rocco', 'Public view', 'Rocco')
+    a.click('Add app', 'Rocco', 'Public view')
+    a.at('/creator/public')
+    a.click('Rocco')
     assert a.s['storeHits'] == 87
     a.click('Done', 'Ch-ching!')
     assert a.book['pending'] == 315 and not a.s['events']
@@ -248,6 +252,161 @@ def sync(browser):
     two.done()
 
 
+def iphone(browser):
+    """Wide windows run creator screens inside an iPhone laid out exactly as iOS lays out the app."""
+    a = App(browser, 1440, 900)
+    a.open('/creator/discover')
+    phone = a.t.get_by_test_id('iphone')
+    board = a.t.locator('[data-testid=board]').locator('visible=true').first
+    board.wait_for()
+    assert board.evaluate('e => [e.offsetWidth, e.offsetHeight]') == [402, 874]
+    outer = phone.bounding_box()
+    assert outer['y'] > 62 and outer['y'] + outer['height'] < 900, outer
+
+    def inside(locator):
+        locator.wait_for()
+        a.t.wait_for_timeout(400)
+        b = locator.bounding_box()
+        assert b['x'] >= outer['x'] - 1 and b['x'] + b['width'] <= outer['x'] + outer['width'] + 1, b
+        assert b['y'] >= outer['y'] - 1 and b['y'] + b['height'] <= outer['y'] + outer['height'] + 1, b
+
+    wide = a.t.evaluate("[...document.querySelectorAll('[data-testid=board] [role=button]')].map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight].join())")
+    small = App(browser, 402, 936)
+    small.open('/creator/discover')
+    small.t.locator('[data-testid=board]').locator('visible=true').first.wait_for()
+    expect(small.t.get_by_test_id('iphone')).to_have_count(0)
+    narrow = small.t.evaluate("[...document.querySelectorAll('[data-testid=board] [role=button]')].map(e => [e.offsetWidth, e.offsetHeight].join())")
+    assert [','.join(v.split(',')[2:]) for v in wide] == narrow
+    small.done()
+
+    a.open('/creator/earnings')
+    a.click('Cash out')
+    inside(a.t.get_by_role('button', name='Confirm transfer'))
+    a.t.keyboard.press('Escape')
+    a.open('/creator/app/rocco')
+    a.click('How to earn')
+    inside(a.t.get_by_role('button', name='Got it'))
+    a.click('Got it', 'Scripts & earnings calculator')
+    # Dragging still follows the pointer although the phone is drawn smaller than full size.
+    bar = a.t.get_by_test_id('sales').locator('visible=true')
+    inside(bar)
+    b = bar.bounding_box()
+    a.t.mouse.move(b['x'] + b['width'] * 0.1, b['y'] + b['height'] / 2)
+    a.t.mouse.down()
+    a.t.mouse.move(b['x'] + b['width'] * 0.5, b['y'] + b['height'] / 2, steps=6)
+    a.t.mouse.up()
+    count = int(a.t.get_by_text(re.compile(r'^\d+ sales · ')).inner_text().split()[0])
+    assert 46 <= count <= 54, count
+    a.t.keyboard.press('Escape')
+    a.click('Developer', role='tab')
+    expect(phone).to_have_count(0)
+    a.t.set_viewport_size({'width': 500, 'height': 900})
+    a.open('/creator/discover')
+    expect(phone).to_have_count(0)
+    a.done()
+
+
+def market(browser):
+    """Two accounts on two devices share one marketplace, through the SQL that ships."""
+    server = subprocess.Popen(['node', str(Path(__file__).parents[1] / 'market' / 'server.mjs')], stdout=subprocess.PIPE, text=True)
+    try:
+        api = 'http://127.0.0.1:' + server.stdout.readline().strip()
+
+        def backend(route):
+            r = route.request
+            answer = route.fetch(url=api + r.url.split('.supabase.co', 1)[1], timeout=20000)
+            route.fulfill(response=answer)
+
+        def person(email, handle, role, width):
+            a = App(browser, width, 900, permissions=['clipboard-read', 'clipboard-write'])
+            a.context.route('**/*.supabase.co/**', backend)
+            a.open('/live')
+            a.t.get_by_label('Email').fill(email)
+            a.t.get_by_label('Password').fill('correct horse')
+            a.click('Create account')
+            a.t.get_by_label('Handle').fill(handle)
+            a.click('Save profile', role)
+            a.fits()
+            return a
+
+        def see(a, text):
+            expect(a.t.get_by_text(text, exact=True).locator('visible=true').first).to_be_visible(timeout=15000)
+
+        dev = person('dev@example.com', 'rocco_dev', 'Grow my app', 1440)
+        dev.click('List an app')
+        dev.t.get_by_label('App name').fill('Rocco')
+        dev.t.get_by_label('Where links should lead').fill('https://rocco.example/get')
+        dev.click('Save · Open to all creators')
+        see(dev, 'No one is waiting for review.')
+
+        maya = person('maya@example.com', 'maya', 'Promote apps', 390)
+        maya.click('Apply to promote', 'Submit application')
+        see(maya, 'Add a short introduction')
+        maya.t.get_by_label('How will you share this app?').fill('A demo reel')
+        maya.click('Submit application')
+        see(maya, 'Waiting for the developer to review.')
+        expect(maya.t.get_by_role('button', name='Create link', exact=True)).to_have_count(0)
+
+        see(dev, 'A demo reel')
+        dev.click('Decline @maya', 'Confirm decline')
+        maya.click('Apply again')
+        maya.t.get_by_label('How will you share this app?').fill('A demo reel on budgeting')
+        maya.click('Submit application')
+        see(dev, 'A demo reel on budgeting')
+        dev.click('Approve @maya')
+        maya.click('Create link')
+        maya.t.get_by_role('button', name='Create link', exact=True).last.click()
+        maya.click('Links')
+        maya.click('Copy link')
+        link = maya.t.evaluate('navigator.clipboard.readText()')
+        assert re.fullmatch(re.escape(BASE) + r'/r/[0-9a-f]{10}', link), link
+
+        guest = App(browser, 390)
+        guest.context.route('**/*.supabase.co/**', backend)
+        guest.context.route('https://rocco.example/**', lambda r: r.fulfill(body='Rocco'))
+        guest.t.goto(link)
+        guest.t.wait_for_url('https://rocco.example/get')
+        guest.done()
+
+        dev.t.reload()
+        dev.click('Record a test sale')
+        dev.t.get_by_role('button', name='Confirm test sale').dblclick()
+        see(dev, '$482')
+        dev.fits()
+        maya.click('Earnings')
+        see(maya, '$15.00 pending')
+        assert maya.t.get_by_test_id('available').inner_text() == '$0.00'
+        urllib.request.urlopen(api + '/advance')
+        expect(maya.t.get_by_test_id('available')).to_have_text('$15.00', timeout=15000)
+        maya.click('Cash out', 'Confirm test transfer')
+        see(maya, 'Test transfer · ' + maya.t.evaluate("new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric'})"))
+        maya.t.reload()
+        maya.click('Earnings')
+        see(maya, '$0.00 pending')
+        assert maya.t.get_by_test_id('available').inner_text() == '$0.00'
+        # Signing in here must never switch on demo sync.
+        assert maya.t.evaluate("localStorage.getItem('afiligo.sync')") is None
+        shots = os.environ.get('SHOTS')
+        if shots:
+            maya.t.screenshot(path=shots + '/maya.png')
+            maya.click('Discover')
+            maya.t.wait_for_timeout(300)
+            maya.t.screenshot(path=shots + '/discover.png')
+            maya.t.set_viewport_size({'width': 1440, 'height': 900})
+            maya.t.wait_for_timeout(500)
+            maya.t.screenshot(path=shots + '/framed.png')
+            dev.t.screenshot(path=shots + '/dev.png')
+            dev.t.set_viewport_size({'width': 390, 'height': 844})
+            dev.t.wait_for_timeout(500)
+            dev.t.screenshot(path=shots + '/devphone.png')
+        # The one refused application is expected to log a failed request.
+        maya.errors = [e for e in maya.errors if '400' not in e]
+        dev.done()
+        maya.done()
+    finally:
+        server.terminate()
+
+
 def landing(browser, width):
     a = App(browser, width)
     a.open('/')
@@ -392,6 +551,8 @@ JOBS = {
     'first sale': first_sale,
     'fragments': fragments,
     'account sync': sync,
+    'iphone frame': iphone,
+    'shared marketplace': market,
     'motion': motion,
     'earn guide': earn_guide,
     'creator kit': creator_kit,

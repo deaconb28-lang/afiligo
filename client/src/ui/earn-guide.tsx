@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text as Plain, View, type TextProps } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text as Plain, View, type TextProps } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { copy } from '@/lib/actions';
+import { DeviceModal } from '@/ui/device';
 import { Chip } from '@/ui/kit';
 import { C, face } from '@/ui/theme';
 
@@ -23,7 +24,7 @@ export function EarnGuide() {
   return (
     <>
       <Chip onPress={() => show(true)}>How to earn</Chip>
-      <Modal visible={open} animationType={quiet ? 'none' : 'slide'} transparent onRequestClose={close}>
+      <DeviceModal visible={open} animationType={quiet ? 'none' : 'slide'} onRequestClose={close}>
         <View style={css.shade}>
           <View style={css.panel}>
             <ScrollView contentContainerStyle={{ padding: 22, gap: 18 }}>
@@ -56,7 +57,7 @@ export function EarnGuide() {
             <Pressable accessibilityRole="button" onPress={close} style={css.done}><Text style={css.title}>Got it</Text></Pressable>
           </View>
         </View>
-      </Modal>
+      </DeviceModal>
     </>
   );
 }

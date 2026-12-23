@@ -97,9 +97,12 @@ The last column lists the end-to-end scenarios that also use the screen's contro
 | How to earn guide | `src/ui/earn-guide.tsx`, opened from connected, campaign details, link ready and captions | `earn guide` |
 | Scripts and earnings calculator | `src/ui/creator-kit.tsx`, opened from campaign details, link ready and captions | `creator kit` |
 | Expired attribution, self-referral, repeat transactions, low budget, disputes | `src/lib/model.ts` | `tests/model.test.ts` |
+| Simulated iPhone on wide windows | `src/ui/device.tsx` | `iphone frame` |
+| Shared marketplace on two accounts (new, not in the prototype) | `/live`, `/r/[code]`, `supabase/migrations` | `shared marketplace`, `tests/market` |
 
 ## Differences from the prototype
 
+- Wide windows show creator screens in an iPhone frame at iOS proportions instead of the prototype's 480 × 1000 board.
 - The Zoom and Hints footer and the left swipe between screens are gone. They were presentation aids for the prototype.
 - 3D icons from the added artwork replace some line icons on alerts, earnings, cash-out, plans and dialogs.
 - The developer dashboard fills the window instead of scaling a fixed board, and becomes one column with a drawer on phones.

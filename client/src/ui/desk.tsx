@@ -78,7 +78,7 @@ export function useDeskLayout() {
   return useMemo(() => ({ k, mob: false, narrow }), [k, narrow]);
 }
 
-export function DeskFrame({ rail, children, railTint, celebrate }: { rail: (close?: () => void) => ReactNode; children: ReactNode; railTint?: string; celebrate?: boolean }) {
+export function DeskFrame({ rail, children, railTint, celebrate, plain }: { /** Leaves out the demo workspace's shortcut. */ plain?: boolean; rail: (close?: () => void) => ReactNode; children: ReactNode; railTint?: string; celebrate?: boolean }) {
   const layout = useDeskLayout();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
@@ -97,7 +97,7 @@ export function DeskFrame({ rail, children, railTint, celebrate }: { rail: (clos
             <Between style={{ paddingHorizontal: 16, height: 66, borderBottomWidth: 1, borderColor: C.line }}>
               <IconBtn n="list" label="Open menu" onPress={() => setOpen(true)} />
               <Wordmark width={160} />
-              <IconBtn label="Rocco workspace" onPress={() => to('/developer/connect')}><Pic n="Rocco" size={40} /></IconBtn>
+              {plain ? <View style={{ width: 51 * k }} /> : <IconBtn label="Rocco workspace" onPress={() => to('/developer/connect')}><Pic n="Rocco" size={40} /></IconBtn>}
             </Between>
           ) : <View style={railStyle}>{railBox()}</View>}
           {children}
@@ -126,8 +126,8 @@ function DeskBody({ children, gap }: { children: ReactNode; gap: number }) {
   );
 }
 /** Developer screen: sidebar plus scrolling workspace. */
-export function Desk({ children, gap = 28 }: { children: ReactNode; gap?: number }) {
-  return <DeskFrame rail={(close) => <Sidebar onNavigate={close} />}><DeskBody gap={gap}>{children}</DeskBody></DeskFrame>;
+export function Desk({ children, gap = 28, rail }: { children: ReactNode; gap?: number; rail?: (close?: () => void) => ReactNode }) {
+  return <DeskFrame rail={rail ?? ((close) => <Sidebar onNavigate={close} />)} plain={!!rail}><DeskBody gap={gap}>{children}</DeskBody></DeskFrame>;
 }
 
 export function Head({ title, children }: { title: string; children?: ReactNode }) {

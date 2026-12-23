@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, type EasingFunction, type EasingFunctionFactory, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { cash } from '@/lib/model';
 import { useOverlay } from '@/lib/overlay';
+import { useViewport } from './device';
 import { Big, type TProps } from './kit';
 import { C, scale, useLayout } from './theme';
 
@@ -122,7 +123,7 @@ const scatter = (n: number) => {
 export function Confetti({ inDialog }: { inDialog: boolean }) {
   const shot = useOverlay((o) => o.burst);
   const quiet = useReducedMotion();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useViewport();
   const live = shot && shot.dialog === inDialog && !quiet ? shot : null;
   const bits = useMemo<Bit[]>(() => {
     if (!live) return [];

@@ -1,12 +1,13 @@
 import { usePathname } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { back, to } from '@/lib/nav';
 import { useStore } from '@/lib/store';
 import { Wordmark } from './brand';
+import { useViewport } from './device';
 import { Box, Ic, IconBtn, Pic, Press, Row, T, type IconName } from './kit';
 import { Pop } from './motion';
 import { ScreenMotion } from './screen-motion';
@@ -55,8 +56,7 @@ const StatusBar = () => (
 );
 
 function Backdrop() {
-  // Light centre falling off to blue-grey, as behind the prototype's board.
-  return <View style={[StyleSheet.absoluteFill, Platform.select({ web: { backgroundImage: 'radial-gradient(ellipse at 50% 40%, #fafbfc, #e3e8f2)' } as object, default: { backgroundColor: '#eef1f6' } })]} />;
+  return <View style={[StyleSheet.absoluteFill, { backgroundColor: '#eef1f6' }]} />;
 }
 
 export interface PhoneProps {
@@ -72,14 +72,12 @@ export interface PhoneProps {
   celebrate?: boolean;
   cover?: ReactNode;
 }
-/** Creator screen: fills a phone, or sits on a 480 × 1000 board in larger windows. */
+/** Creator screen: fills a phone, real or simulated, or sits on a 480 × 1000 board on a tablet. */
 export function Phone({ children, head = 'back', right, left, middle, tabs, gap = 19, padTop = 0, celebrate, cover }: PhoneProps) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useViewport();
   const insets = useSafeAreaInsets();
-  const web = Platform.OS === 'web';
   const framed = width >= 600;
-  const chrome = web ? 62 : insets.top + insets.bottom;
-  const k = framed ? Math.min((width - 12) / 480, (height - chrome - 12) / 1000) : width / 480;
+  const k = framed ? Math.min((width - 12) / 480, (height - insets.top - insets.bottom - 12) / 1000) : width / 480;
   const layout = useMemo(() => ({ k, mob: true, narrow: false }), [k]);
   const swipe = useMemo(
     () => Gesture.Pan().runOnJS(true).activeOffsetX(30).failOffsetX(-12).failOffsetY([-24, 24]).onEnd((e) => {

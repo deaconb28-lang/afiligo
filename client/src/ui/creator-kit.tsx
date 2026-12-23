@@ -1,11 +1,12 @@
 import { useReducedMotion } from 'react-native-reanimated';
 import Slider from '@react-native-community/slider';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { copy } from '@/lib/actions';
 import { APPS, approved, cash, DISCLOSURE, RATES } from '@/lib/model';
 import scripts from '@/lib/scripts.json';
 import { useStore } from '@/lib/store';
+import { DeviceModal, PointerSpace } from '@/ui/device';
 import { Chip } from '@/ui/kit';
 import { rangeKeys } from '@/ui/range';
 import { C, face } from '@/ui/theme';
@@ -24,13 +25,13 @@ export function CreatorKit({ i }: { i: number }) {
   const links = approved(s, i) && s.connected ? s.links.filter(l => !l.archived && l.name === APPS[i]) : [];
   return <>
     <Chip onPress={() => show(true)}>Scripts &amp; earnings calculator</Chip>
-    <Modal visible={visible} transparent animationType={quiet ? 'none' : 'slide'} onRequestClose={close}>
+    <DeviceModal visible={visible} animationType={quiet ? 'none' : 'slide'} onRequestClose={close}>
       <View style={styles.shade}><View style={styles.panel}>
         <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
           <Text style={styles.title}>{APPS[i]} creator kit</Text>
           <Text style={styles.body}>Estimate at {cash(rate)} per qualifying subscriber</Text>
           <Text style={styles.title}>{sales} sales · {cash(sales * rate)}</Text>
-          <View testID="sales" {...rangeKeys('Qualifying sales', sales, count)}><Slider accessibilityLabel="Qualifying sales" minimumValue={0} maximumValue={100} step={1} value={sales} onValueChange={count} minimumTrackTintColor={C.ink} thumbTintColor={C.green} /></View>
+          <View testID="sales" {...rangeKeys('Qualifying sales', sales, count)}><PointerSpace><Slider accessibilityLabel="Qualifying sales" minimumValue={0} maximumValue={100} step={1} value={sales} onValueChange={count} minimumTrackTintColor={C.ink} thumbTintColor={C.green} /></PointerSpace></View>
           <Text style={styles.body}>{gap ? cash(Math.abs(gap)) + (gap > 0 ? ' more' : ' less') + ' than a $150 flat UGC fee.' : 'Equal to a $150 flat UGC fee.'}</Text>
           <Text style={styles.title}>20-second script</Text>
           <Text style={styles.body}>{script}</Text>
@@ -40,7 +41,7 @@ export function CreatorKit({ i }: { i: number }) {
         </ScrollView>
         <Pressable accessibilityRole="button" onPress={close}><Text style={[styles.button,{backgroundColor:C.green,margin:14}]}>Done</Text></Pressable>
       </View></View>
-    </Modal>
+    </DeviceModal>
   </>;
 }
 const styles = StyleSheet.create({

@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { hydrate, patch, st } from '@/lib/store';
 import { startSync } from '@/lib/sync';
 import { DemoBar } from '@/ui/demo-bar';
+import { Device } from '@/ui/device';
 import { fonts } from '@/ui/fonts';
 import { Confetti } from '@/ui/motion';
 import { DialogHost, Toast } from '@/ui/overlay';
@@ -20,7 +21,8 @@ export default function RootLayout() {
   const [loaded, error] = useFonts(fonts);
   const [ready, setReady] = useState(false);
   const path = usePathname();
-  const bar = Platform.OS === 'web' && path !== '/';
+  // The simulator controls belong to the demo, not to real accounts or tracked links.
+  const bar = Platform.OS === 'web' && path !== '/' && !/^\/(live|r)(\/|$)/.test(path);
 
   useEffect(() => {
     hydrate().then(() => {
@@ -44,13 +46,15 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <View style={styles.fill}>
           {bar && <DemoBar />}
-          <View style={styles.fill}>
-            {/* Screens animate themselves and swipe back with the prototype's own gesture. */}
-            <Stack screenOptions={{ headerShown: false, animation: 'none', gestureEnabled: false, freezeOnBlur: true, contentStyle: { backgroundColor: '#fff' } }} />
-          </View>
-          <Confetti inDialog={false} />
-          <DialogHost />
-          <Toast />
+          <Device>
+            <View style={styles.fill}>
+              {/* Screens animate themselves and swipe back with the prototype's own gesture. */}
+              <Stack screenOptions={{ headerShown: false, animation: 'none', gestureEnabled: false, freezeOnBlur: true, contentStyle: { backgroundColor: '#fff' } }} />
+            </View>
+            <Confetti inDialog={false} />
+            <DialogHost />
+            <Toast />
+          </Device>
         </View>
       </SafeAreaProvider>
     </GestureHandlerRootView>

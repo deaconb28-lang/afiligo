@@ -7,6 +7,8 @@ import { persist, st, useStore } from './store';
 import { supabase } from './supabase';
 
 const DIRTY = 'afiligo.unsynced';
+/** Set when someone turns demo sync on. The shared marketplace uses the same account without it. */
+const ON = 'afiligo.sync';
 export const useSync = create<{ email: string; failed: boolean }>(() => ({ email: '', failed: false }));
 
 let user = '';
@@ -56,7 +58,7 @@ export async function startSync() {
     schedule();
   });
   const { data } = await supabase.auth.getSession();
-  if (!data.session) return;
+  if (!data.session || !(await AsyncStorage.getItem(ON))) return;
   user = data.session.user.id;
   useSync.setState({ email: data.session.user.email ?? '' });
   await ((await AsyncStorage.getItem(DIRTY)) ? push() : pull());
@@ -69,6 +71,7 @@ export async function signIn(email: string, password: string, fresh: boolean): P
   const { data, error } = await (fresh ? supabase.auth.signUp(credentials) : supabase.auth.signInWithPassword(credentials));
   if (error) return error.message;
   if (!data.session) return 'Confirm the link in your email, then sign in';
+  await AsyncStorage.setItem(ON, '1');
   user = data.session.user.id;
   useSync.setState({ email: data.session.user.email ?? '' });
   await pull();
@@ -79,6 +82,6 @@ export async function stopSync() {
   user = '';
   clearTimeout(timer);
   useSync.setState({ email: '', failed: false });
-  await AsyncStorage.removeItem(DIRTY);
+  await AsyncStorage.multiRemove([DIRTY, ON]);
   await supabase?.auth.signOut({ scope: 'local' });
 }

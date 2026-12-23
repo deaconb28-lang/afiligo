@@ -39,6 +39,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
@@ -56,6 +57,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
+    "test:market": "node --test tests/market/rules.test.mjs",
     "typecheck": "tsc --noEmit",
     "build": "expo export --platform web",
     "e2e": "python3 tests/e2e/check.py"
