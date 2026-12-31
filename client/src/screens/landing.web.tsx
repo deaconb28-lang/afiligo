@@ -1,3 +1,5 @@
+import { Asset } from 'expo-asset';
+import images from '@/ui/images';
 import { useEffect, useState } from 'react';
 import { creatorEntry, developerEntry } from '@/lib/nav';
 import { cash, feeRate, unit, type Source } from '@/lib/model';
@@ -15,8 +17,16 @@ const questions=[
 ];
 const sources: [Source,string][]=[['Marketplace','AfiliGo marketplace · 20%'],['Direct','My own invitation · 5%']];
 const logo=<img className="ag-logo" src="/assets/afg/wordmark.svg" alt="AfiliGo"/>;
-const arrow=<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg>;
+const arrow=<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M2 10H18M11 3l7 7-7 7"/></svg>;
+const apps = ['Rocco','Form','Rescued','Recall'] as const;
+const views = [
+  ['Overview','Which creators brought in subscribers?', 'Review clicks, paid subscriptions and commissions for each creator in your campaign.', 'Open developer workspace','/developer','overview'],
+  ['Marketplace','Find an app your audience will use.', 'Compare rates, check the qualifying purchase and tell the developer how you’d show the app.', 'Browse as a creator','/creator','discovery'],
+  ['Earnings','See when a sale clears.', 'Check the commission on a referral and follow it from pending to available after the refund window.', 'Try the creator demo','/creator','earnings'],
+] as const;
+const pictures=Object.fromEntries([...apps,'overview','discovery','earnings'].map(name=>[name,Asset.fromModule(images[name as keyof typeof images]).uri]));
 export function Landing(){
+ const [view,setView]=useState(0);
  const [fee,setFee]=useState(15),[source,setSource]=useState<Source>('Marketplace');
  const [menu,setMenu]=useState(false),[question,setQuestion]=useState(-1);
  const amount=fee*100,total=unit(amount,feeRate(source));
@@ -31,19 +41,31 @@ export function Landing(){
  },[]);
  return <div className="ag" id="ag-scroll">
  <style>{styles}</style>
- <header id="start" className="ag-wrap"><a href="#start">{logo}</a><nav><a href="/creator">For creators</a><a href="/developer">For developers</a><a href="#fees">Pricing</a><a href="#faq">FAQ</a></nav><a className="ag-btn" href="/demo">Explore demo {arrow}</a></header>
+ <header id="start" className="ag-wrap">
+ <a href="#start" aria-label="AfiliGo home">{logo}</a>
+ <nav aria-label="Main"><a href="#product">Product</a><a href="#fees">Pricing</a><a href="#faq">FAQ</a><a href="#creator-guide">For creators</a></nav>
+ <div className="links"><a className="ag-btn pale" href="/demo">Explore demo</a><a className="ag-btn" href="/developer">Get started {arrow}</a></div>
+ </header>
  <main>
- <section className="ag-hero ag-wrap">
- <div><div className="ag-tag"><i/> The app affiliate marketplace</div>
- <h1>“What app<br/>is <em>that?</em>”</h1>
- <p>Give your followers a link. Get a commission when they subscribe to an app you recommend.</p>
- <div className="ag-actions"><a href="/creator" className="ag-btn lime">I’m a creator {arrow}</a><a href="/developer" className="ag-btn">I’m a developer {arrow}</a></div>
- <small>Interactive demo · All sales and payments are simulated.</small></div>
- <div className="ag-shot"><img src="/assets/afg/sky.webp" alt="Creator filming a rooftop video on her phone"/>
- <div className="ag-bubble">link please!! <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></div>
- <a className="ag-sale" aria-label="Preview a sale notification" href="/creator/alerts?preview=1"><span><img src="/assets/afg/mark.svg" alt=""/></span><div><b>New subscriber</b><small>Rocco · Demo sale</small></div><strong>+$15</strong></a></div>
+ <section className="hero">
+ <h1>Grow your app with creators.<br/>Pay per subscriber.</h1>
+ <ul>{['Set your commission','Approve creators','Track sales by referral link'].map(x=><li key={x}>{arrow}{x}</li>)}</ul>
+ <a href="/developer" className="ag-btn primary" aria-label="I’m a developer">Build a campaign {arrow}</a>
+ <a href="/creator" className="secondary" aria-label="I’m a creator">I’m a creator</a>
+ <div className="apps"><small>Explore the sample campaigns</small><div>{apps.map(n=><a key={n} href="/creator" aria-label={'See '+n+' in the demo marketplace'}><img src={pictures[n]} alt=""/>{n}</a>)}</div></div>
  </section>
- <section className="ag-dark" id="fees"><div className="ag-wrap ag-grid"><div><div className="ag-tag">For developers</div><h2>What’s a new subscriber worth to you?</h2><p>Set a commission, pick your creators and see what each sale costs. You cover the fee. The creator keeps the full commission.</p><a href="/developer" className="ag-text">Open developer workspace {arrow}</a></div>
+ <section id="product" className="product ag-wrap">
+ <h2>Follow a sale from both sides.</h2>
+ <p>Try a sample campaign. All subscriptions and payments are simulated.</p>
+ <div className="switch">{views.map(([name],i)=><button key={name} aria-pressed={i===view} onClick={()=>setView(i)}>{name}</button>)}</div>
+ <div className="stage">
+ <div className="copy" key={view}><h3>{views[view][1]}</h3><p>{views[view][2]}</p>
+ <a className="ag-text" href={views[view][4]}>{views[view][3]} {arrow}</a></div>
+ <div className={'device '+(view===0?'desktop':'phone')}><img key={view} src={pictures[views[view][5]]} alt={views[view][0]+' in the AfiliGo demo'}/></div>
+ </div>
+ <a href="/creator/alerts?preview=1" className="notification" aria-label="Preview a sale notification"><img src="/assets/afg/mark.svg" alt=""/>Preview a sale notification {arrow}</a>
+ </section>
+ <section className="ag-dark" id="fees"><div className="ag-wrap ag-grid"><div><div className="ag-tag">Campaign pricing</div><h2>What will each subscriber cost?</h2><p>Choose a commission and see how the fee changes when you invite a creator yourself.</p><a href="/developer" className="ag-text">Set up your app {arrow}</a></div>
  <div className="ag-calc"><div className="ag-line">Creator commission <b>${fee}</b></div>
  <input aria-label="Creator commission" data-testid="reward" aria-valuenow={fee} type="range" min="1" max="100" step="1" value={fee} onChange={e=>setFee(+e.target.value)}/>
  <button className="ag-line" aria-label="Creator source" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{sources.find(x=>x[0]===source)?.[1]} <span>{menu?'−':'+'}</span></button>
@@ -52,30 +74,28 @@ export function Landing(){
  <small>{cash(amount)} to the creator + {cash(total-amount)} to AfiliGo · Demo rates</small>
  <a className="ag-btn lime" href={'/developer/campaigns/new?fee='+fee+'&source='+source}>Try these numbers in a campaign {arrow}</a>
  </div></div></section>
- <section className="ag-wrap ag-grid ag-steps" id="creator-guide"><div><div className="ag-tag">For creators</div><h2>From a comment to a commission.</h2><a className="ag-text" href="/creator">Open creator app {arrow}</a></div>
- <ol>{[['Find an app you’d use.','Compare commissions and check what counts as a sale before you apply.'],['Pitch one video.','Tell the developer who you reach and what you’ll show. Approval unlocks your link.'],['Share the link.','Disclose the partnership and track qualifying subscriptions, refunds and cleared earnings.']].map(([title,copy],i)=><li key={title}><b>0{i+1}</b><div><strong>{title}</strong><p>{copy}</p></div></li>)}</ol></section>
+ <section className="ag-wrap ag-grid ag-steps" id="creator-guide"><div><div className="ag-tag">For creators</div><h2>How to get your first referral link.</h2><a className="ag-text" href="/creator">Open creator app {arrow}</a></div>
+ <ol>{[['Find an app you’d use.','Compare commissions and check what counts as a sale before you apply.'],['Send your idea.','Tell the developer who you reach and what you’ll show. Approval unlocks your link.'],['Share the link.','Disclose the partnership and track qualifying subscriptions, refunds and cleared earnings.']].map(([title,copy],i)=><li key={title}><b>0{i+1}</b><div><strong>{title}</strong><p>{copy}</p></div></li>)}</ol></section>
  <aside className="ag-wrap"><div><b>AfiliGo Pro</b><p>Preview 10 creator matches a month. $99 for the first month, then $149/month. Commissions and fees are separate.</p></div><a href="/developer/plans" className="ag-btn">Explore Pro {arrow}</a></aside>
- <section className="ag-wrap ag-grid ag-questions" id="faq"><h2>Good to know.</h2><div>{questions.map(([q,a],i)=><article key={q}><button className="ag-line" aria-expanded={question===i} onClick={()=>setQuestion(question===i?-1:i)}>{q}<span aria-hidden="true">{question===i?'−':'+'}</span></button>{question===i&&<p>{a}</p>}</article>)}</div></section>
+ <section className="ag-wrap ag-grid ag-questions" id="faq"><h2>Common questions</h2><div>{questions.map(([q,a],i)=><article key={q}><button className="ag-line" aria-expanded={question===i} onClick={()=>setQuestion(question===i?-1:i)}>{q}<span aria-hidden="true">{question===i?'−':'+'}</span></button>{question===i&&<p>{a}</p>}</article>)}</div></section>
  </main>
  <footer className="ag-wrap">{logo}<a href="#fees">Pricing</a><a href="#faq">FAQ</a><a href="#start">Back to top</a></footer>
  </div>
 }
 const styles=`
-.ag{--lime:#c1fb47;--ink:#101110;--paper:#f8f8f2;height:100%;overflow:auto;scroll-behavior:smooth;background:var(--paper);color:var(--ink);font:18px/1.45 Inter400,Arial,sans-serif;letter-spacing:-.035em}
-.ag *{box-sizing:border-box}.ag a,.ag button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;text-decoration:none;border:0;background:none;padding:0}.ag a:focus-visible,.ag button:focus-visible,.ag input:focus-visible{outline:4px solid #6090ff;outline-offset:4px}
-.ag .ag-wrap{width:min(90%,1340px);margin:auto}.ag header,.ag nav,.ag footer,.ag .ag-line,.ag aside,.ag-actions,.ag-sale,.ag-tag{display:flex;align-items:center;justify-content:space-between}
-.ag header{height:96px;border-bottom:1px solid #10111022}.ag nav,.ag footer{gap:32px;font:16px Inter600,Arial,sans-serif}.ag nav a:hover,.ag footer a:hover{text-decoration:underline}.ag-logo{display:block;width:144px;height:auto}
-.ag .ag-btn{display:inline-flex;align-items:center;justify-content:center;gap:22px;background:var(--ink);color:white;font:17px Inter600,Arial,sans-serif;padding:18px 25px;border-radius:99px;transition:transform .2s;white-space:nowrap}.ag .ag-btn:hover,.ag .ag-sale:hover{transform:translateY(-4px)}.ag .ag-btn span,.ag .ag-text span{font:22px/1 Arial}.ag header .ag-btn{padding:13px 21px;font-size:15px}.ag .lime{background:var(--lime);color:var(--ink)}
-.ag-hero,.ag-grid{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:5%}.ag-hero{padding:clamp(38px,4vw,65px) 0 clamp(64px,6vw,94px)}.ag-tag{justify-content:flex-start;gap:10px;font:600 12px/1.2 monospace;text-transform:uppercase;letter-spacing:.09em}.ag-tag i{width:11px;height:11px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--lime);margin-left:4px}
-.ag h1,.ag h2{font:normal min(8.37vw,126px)/.94 Tight850,Arial,sans-serif;letter-spacing:-.048em;word-spacing:.035em;margin:.32em 0 .26em}.ag h1{margin-left:-.035em}.ag h1 em{font:italic 1.08em/.85 Georgia,'Times New Roman',serif;letter-spacing:-.065em;background:linear-gradient(transparent 74%,var(--lime) 74% 90%,transparent 90%);padding-right:.08em}
-.ag p{font-size:clamp(18px,1.58vw,24px);max-width:22em;line-height:1.42;margin:0 0 1.45em}.ag-actions{justify-content:flex-start;gap:10px}.ag small{display:block;font-size:13px;line-height:1.5;opacity:.75;letter-spacing:-.015em}.ag-hero small{margin-top:17px}
-.ag-shot{position:relative;aspect-ratio:1/1.02}.ag-shot>img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:50% 26%;border-radius:32px}
-.ag-bubble,.ag .ag-sale{position:absolute;border-radius:20px;background:white;box-shadow:0 10px 32px #0002;font:22px Tight700,Arial;letter-spacing:-.035em}.ag-bubble{right:6%;top:8%;transform:rotate(7deg);padding:13px 21px}.ag-bubble:after{content:'';position:absolute;bottom:-11px;left:21px;border:8px solid transparent;border-top-color:white;border-left-color:white}
-.ag .ag-sale{bottom:9%;left:-5%;gap:14px;padding:15px 19px;transform:rotate(-5deg);transition:transform .25s}.ag-sale span{background:var(--lime);padding:10px;border-radius:14px;display:grid}.ag-sale img{width:30px;height:30px}.ag-sale b{font:19px Tight700,Arial}.ag-sale small{font:13px Inter400,Arial;margin:3px 0 0}.ag-sale strong{font:34px Tight800,Arial;margin-left:14px}
-.ag-dark{background:var(--ink);color:white}.ag-grid{padding:92px 0;gap:8%}.ag h2{font-size:min(5.7vw,84px);letter-spacing:-.04em;line-height:1}.ag-dark .ag-tag{color:var(--lime)}.ag .ag-text{display:inline-block;font:18px Inter600,Arial;border-bottom:2px solid;padding-bottom:5px}.ag-calc{background:#242622;border-radius:26px;padding:36px}.ag .ag-line{width:100%;text-align:left;gap:10px}.ag-calc input{width:100%;margin:22px 0;accent-color:var(--lime);cursor:pointer}.ag-calc button.ag-line{padding:16px;background:#343632;border-radius:12px;font-size:16px;margin-bottom:6px}.ag .cost{margin-top:25px;border-top:1px solid #ffffff35;padding-top:18px}.cost strong{font:clamp(38px,4vw,62px) Tight800,Arial;color:var(--lime);letter-spacing:-.06em}.ag-calc .ag-btn{margin-top:26px;width:100%;white-space:normal}
-.ag ol{padding:0;margin:0}.ag li{display:flex;gap:22px;border-top:1px solid #14141430;padding:23px 0}.ag li b{font:15px monospace;padding:6px 10px;background:var(--lime);align-self:flex-start;border-radius:20px}.ag li strong,.ag aside b{font:28px Tight700,Arial}.ag li p,.ag aside p,.ag article p{font-size:17px;margin:8px 0 0;max-width:38em}
-.ag aside{background:var(--lime);padding:36px 4%;gap:30px;border-radius:24px}.ag-questions{align-items:start}.ag article{border-top:1px solid #0003}.ag article button.ag-line{padding:22px 0;font:23px Tight700,Arial}.ag article p{margin:0 0 22px}.ag footer{border-top:1px solid #0002;padding:36px 0}.ag footer img{margin-right:auto}
-@media(max-width:1080px){.ag nav{gap:18px}.ag-actions .ag-btn{padding:16px;font-size:15px;gap:9px}.ag-grid{gap:5%}.ag-calc{padding:22px}.ag .ag-sale{scale:.85;transform-origin:left}.ag-hero small{font-size:12px}.ag-bubble{font-size:17px}}
-@media(max-width:820px){.ag nav{display:none}.ag header{height:72px}.ag-logo{width:112px}.ag header .ag-btn{padding:11px 16px;font-size:14px;gap:10px}.ag-hero,.ag-grid{grid-template-columns:1fr;gap:34px}.ag .ag-wrap{width:min(89%,580px)}.ag-hero{padding:42px 0 55px}.ag h1{font-size:min(16vw,105px);margin-top:.36em}.ag h2{font-size:min(12vw,66px)}.ag-actions .ag-btn{flex:1;gap:6px;padding:15px 4px;font-size:clamp(12px,3.6vw,17px)}.ag-tag{font-size:10px}.ag-shot{aspect-ratio:1.1}.ag-shot>img{border-radius:22px}.ag .ag-sale{scale:.76;left:2%;bottom:6%}.ag-bubble{font-size:15px;top:6%;padding:10px 14px}.ag-grid{padding:58px 0}.ag aside{display:block;padding:26px}.ag aside a{margin-top:22px}.ag footer{font-size:13px;gap:15px;flex-wrap:wrap}.ag footer img{width:87px}.ag .ag-line,.ag-calc .ag-btn{font-size:16px}.ag-calc{padding:19px}.ag article button.ag-line{font-size:21px}.ag-questions h2{margin:0}.ag-hero small{font-size:11px}}
+.ag{--ink:#17181b;--muted:#585f68;--line:#dfe3e8;height:100%;overflow:auto;scroll-behavior:smooth;color:var(--ink);background:radial-gradient(ellipse 73% 710px at 50% 3%,#e1e9f6 0%,#eff3f9 47%,#fff 96%) no-repeat,#fff;font:16px/1.5 Inter400,Arial,sans-serif;letter-spacing:-.025em}
+.ag *{box-sizing:border-box}.ag a,.ag button{color:inherit;text-decoration:none;cursor:pointer;font:inherit;letter-spacing:inherit;border:0;background:none;padding:0}.ag :focus-visible{outline:3px solid #5187dd;outline-offset:4px}.ag .ag-wrap{width:min(89%,1160px);margin:auto}.ag header,.ag nav,.ag .links,.ag .ag-btn,.ag .ag-text,.ag .notification,.apps div,.apps a,.hero ul,.hero li,.ag aside,.ag footer,.ag .ag-line{display:flex;align-items:center}
+.ag header,.ag aside,.ag footer,.ag .ag-line{justify-content:space-between}.ag header{height:82px;gap:18px}.ag .ag-logo{width:146px;display:block}.ag nav{gap:32px}.ag nav a,.ag footer a,.ag .secondary{font:14px Inter600,Arial,sans-serif}.ag nav a:hover,.ag footer a:hover,.ag .secondary:hover{text-decoration:underline;text-underline-offset:4px}.ag .links{gap:10px}
+.ag .ag-btn{display:inline-flex;justify-content:center;gap:10px;padding:14px 22px;white-space:nowrap;background:linear-gradient(114deg,#090909,#292929 33%,#080808 60%,#232323 80%,#080808);color:white;border-radius:60px;font:15px Inter600,Arial,sans-serif;box-shadow:0 2px 3px #0002,inset 0 1px 1px #ffffff35;transition:transform .2s,box-shadow .2s}
+.ag .ag-btn:hover{transform:translateY(-2px);box-shadow:0 6px 15px #0002}.ag .pale{background:white;color:var(--ink);border:1px solid #0001}.ag header .ag-btn{font-size:14px;padding:12px 18px}
+.ag h1,.ag h2,.ag h3,.ag p,.ag ol,.ag ul{margin:0;padding:0}.ag h1,.ag h2,.ag h3{font:normal clamp(42px,5.45vw,81px)/1.055 Tight670,Arial,sans-serif;letter-spacing:-.049em;text-wrap:balance}.hero{text-align:center;padding:clamp(50px,5.4vw,90px) 3% 75px;border-bottom:1px solid #0001}.ag h1{color:#232528}.hero ul{justify-content:center;gap:32px;margin:32px auto 34px;list-style:none;font:17px Inter480,Arial,sans-serif}.hero li{gap:9px}.hero li svg{color:#646973;width:15px}.ag .primary{padding:17px 29px;font-size:16px}.ag .secondary{display:block;width:max-content;margin:15px auto 0;color:#464c54}
+.apps{margin:53px auto 0}.ag small{font-size:14px;line-height:1.5;letter-spacing:-.014em;display:block;color:var(--muted)}.apps div{justify-content:center;gap:clamp(36px,6vw,98px);margin-top:25px}.apps a{gap:10px;font:27px Tight700,Arial,sans-serif;letter-spacing:-.035em;filter:grayscale(1);opacity:.7;transition:filter .2s,opacity .2s}.apps a:hover,.apps a:focus-visible{filter:none;opacity:1}.apps img{width:34px;border-radius:9px}
+.ag h2{font-size:clamp(37px,4.25vw,61px)}.ag p{color:var(--muted);font-size:18px;line-height:1.5;margin-top:18px}.product{text-align:center;padding:78px 0}.switch{display:inline-flex;background:#f0f2f5;border:1px solid #0001;border-radius:44px;padding:5px;margin:30px 0 23px}.ag .switch button{padding:12px 23px;border-radius:35px;font:15px Inter600,Arial}.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #0002}
+.stage{display:grid;align-items:center;grid-template-columns:35% 65%;text-align:left;height:clamp(425px,39vw,540px);background:linear-gradient(120deg,#f3f6fa,#dee8f8);padding:0 0 0 5%;gap:6%;overflow:hidden;border-radius:32px;border:1px solid #0001}.ag h3{font-size:clamp(32px,3.25vw,46px)}.ag .ag-text,.ag .notification{gap:10px;display:inline-flex;font:16px Inter600,Arial;margin-top:26px}.ag .ag-text:hover,.ag .notification:hover{text-decoration:underline}.device{background:white;border-radius:16px;box-shadow:0 14px 45px #354b7126;overflow:hidden}.device img{width:100%;height:auto;display:block}.desktop{padding:2%;margin-right:4%}.phone{width:min(54%,310px);justify-self:center;border:7px solid #1f2023;border-radius:41px;align-self:start;margin:40px 12% 0 0}.phone img{padding:4px 0}.ag .notification img{width:22px}.ag .notification{font-size:14px}
+.ag-grid{display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center;padding:86px 0}.ag-tag{display:block;font:15px Inter600,Arial;color:#646b78;margin-bottom:18px}.ag-dark{background:#f6f7fa}.ag-calc{background:#fff;border-radius:24px;box-shadow:0 8px 26px #23355a0a;border:1px solid var(--line);padding:35px}.ag .ag-line{width:100%;text-align:left;gap:8px}.ag-calc input{accent-color:#151515;width:100%;margin:24px 0}.ag-calc button.ag-line{background:#f2f4f7;border-radius:11px;padding:16px;margin-bottom:5px}.ag .cost{margin:20px 0 5px;padding-top:18px;border-top:1px solid var(--line)}.cost strong{font:clamp(34px,4vw,54px) Tight700,Arial;letter-spacing:-.05em}.ag-calc .ag-btn{margin-top:25px;width:100%;white-space:normal}
+.ag ol li{list-style:none;display:flex;gap:20px;padding:24px 0;border-top:1px solid var(--line)}.ag ol li b{color:#676d76;font:16px Inter600,Arial;padding-top:4px}.ag ol strong,.ag aside b,.ag article button.ag-line{font:24px Tight650,Arial;letter-spacing:-.025em}.ag ol p,.ag article p,.ag aside p{font-size:16px;margin:8px 0 0;max-width:40em}.ag aside{background:#eaf0fa;gap:20px;padding:38px 4%;border-radius:24px}.ag-questions{align-items:start}.ag article{border-top:1px solid var(--line)}.ag article button.ag-line{padding:21px 0;font-size:22px}.ag article p{margin:0 0 20px}.ag footer{border-top:1px solid var(--line);padding:34px 0;gap:24px}.ag footer img{margin-right:auto}
+@media(max-width:1000px){.ag nav{gap:17px}.ag header .ag-btn{font-size:13px;padding:11px 14px}.ag .ag-logo{width:118px}.hero ul{gap:20px;font-size:15px}.ag .ag-wrap{width:92%}.ag-grid{gap:6%}.ag-calc{padding:23px}.stage{grid-template-columns:40% 60%;gap:4%}}
+@media(max-width:810px){.ag nav{display:none}.ag .ag-wrap{width:min(90%,620px)}.ag header{height:68px;gap:8px}.ag .links{gap:8px}.hero{padding:56px 4% 48px}.ag h1{font-size:clamp(36px,9.3vw,59px);line-height:1.07}.hero ul{width:max-content;flex-direction:column;align-items:flex-start;gap:13px;margin:27px auto}.ag .primary{font-size:15px;padding:16px 25px}.apps{margin-top:42px}.apps div{gap:5%;margin-top:20px}.apps a{flex-direction:column;gap:6px;font-size:18px}.apps img{width:30px}.ag small{font-size:13px}.product{padding:51px 0}.ag h2{font-size:clamp(34px,8.5vw,47px)}.ag p{font-size:16px}.ag .switch button{padding:11px 14px;font-size:13px}.stage{height:auto;display:flex;flex-direction:column;align-items:stretch;gap:28px;padding:30px 22px 0;border-radius:22px}.device{margin:0 auto -4%;width:100%}.phone{margin:0 auto;width:80%;max-height:350px;border-radius:33px 33px 0 0;border-bottom:0}.ag .ag-text{margin-top:18px}.ag-grid{padding:52px 0;grid-template-columns:1fr;gap:30px}.ag aside{display:block;padding:27px}.ag aside a{margin-top:20px}.ag footer{gap:16px;flex-wrap:wrap}.ag footer .ag-logo{width:90px}.ag article button.ag-line{font-size:20px}}
+@media(max-width:500px){.ag .links .pale{display:none}.ag .ag-logo{width:111px}.ag .switch button{padding:10px 9px}.ag .ag-calc{padding:18px}.ag .ag-calc .ag-btn{padding:13px;font-size:14px}.ag .ag-line{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.ag{scroll-behavior:auto}.ag *{transition:none!important}}
 `;
